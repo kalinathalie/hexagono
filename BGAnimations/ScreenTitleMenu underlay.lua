@@ -48,7 +48,11 @@ local t = Def.ActorFrame {
             -- fresh game state, nobody joined (the engine's ScreenTitleMenu class did this)
             GAMESTATE:Reset()
             Root = self
-            Screen():AddInputCallback(function(event) return Root and Root:GetChild("Input"):playcommand("Pad", event) and Swallowed() end)
+            Screen():AddInputCallback(function(event)
+                -- a repeat of the same panel too soon is dropped (Modules/Pad.Gate.lua)
+                if not MenuPressAccepted(event) then return true end
+                return Root and Root:GetChild("Input"):playcommand("Pad", event) and Swallowed()
+            end)
         end
         self:playcommand("Refresh")
     end,

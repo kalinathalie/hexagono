@@ -165,6 +165,8 @@ local UpperButtons = { UpLeft = true, UpRight = true, MenuUp = true, MenuDown = 
 local CenterButtons = { Center = true, Start = true, MenuStart = true }
 
 local function InputHandler(event)
+    -- a repeat of the same panel too soon is dropped and swallowed (Modules/Pad.Gate.lua)
+    if not MenuPressAccepted(event) then return true end
     local pn = event.PlayerNumber
     if not pn then return end
     local S = States[pn]

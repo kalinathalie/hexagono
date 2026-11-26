@@ -132,6 +132,8 @@ local Inputs = {
 }
 
 local Controller = function(event)
+    -- a repeat of the same panel too soon is dropped and swallowed (Modules/Pad.Gate.lua)
+    if not MenuPressAccepted(event) then return true end
     if event.type == "InputEventType_FirstPress" then
         if Inputs[event.GameButton] then
             Inputs[event.GameButton]()

@@ -1,0 +1,52 @@
+-- Pad.Gate: a menu press that repeats the same panel of the same player too soon is
+-- dropped (a bouncing panel, or a double press the arcade does not take).
+
+Test("Pad.Gate: a center press repeated within 0.25 s is dropped, after it is taken", function()
+    local Gate = LoadModule("Pad.Gate.lua")
+    local G = Gate.New()
+    CheckEq(Gate.Accept(G, "P1", "Center", 10.00), true, "first press")
+    CheckEq(Gate.Accept(G, "P1", "Center", 10.10), false, "0.10 s later: dropped")
+    CheckEq(Gate.Accept(G, "P1", "Center", 10.24), false, "0.24 s later: dropped")
+    CheckEq(Gate.Accept(G, "P1", "Center", 10.26), true, "0.26 s later: taken")
+end)
+
+Test("Pad.Gate: other panels need 0.12 s", function()
+    local Gate = LoadModule("Pad.Gate.lua")
+    local G = Gate.New()
+    CheckEq(Gate.Accept(G, "P1", "DownLeft", 5.00), true, "first")
+    CheckEq(Gate.Accept(G, "P1", "DownLeft", 5.08), false, "0.08 s: dropped")
+    CheckEq(Gate.Accept(G, "P1", "DownLeft", 5.13), true, "0.13 s: taken")
+end)
+
+Test("Pad.Gate: a dropped press does not move the window", function()
+    local Gate = LoadModule("Pad.Gate.lua")
+    local G = Gate.New()
+    Gate.Accept(G, "P1", "Center", 1.00)
+    Gate.Accept(G, "P1", "Center", 1.20)                       -- dropped
+    CheckEq(Gate.Accept(G, "P1", "Center", 1.26), true, "0.26 s after the taken press")
+end)
+
+Test("Pad.Gate: another panel or another player is not held back", function()
+    local Gate = LoadModule("Pad.Gate.lua")
+    local G = Gate.New()
+    Gate.Accept(G, "P1", "Center", 3.00)
+    CheckEq(Gate.Accept(G, "P1", "UpLeft", 3.01), true, "another panel")
+    CheckEq(Gate.Accept(G, "P2", "Center", 3.01), true, "the other player")
+end)
+
+Test("Pad.Gate: the same press seen by every handler of a screen is taken by all", function()
+    local Gate = LoadModule("Pad.Gate.lua")
+    local G = Gate.New()
+    CheckEq(Gate.Accept(G, "P1", "Center", 7.0000), true, "first handler")
+    CheckEq(Gate.Accept(G, "P1", "Center", 7.0003), true, "second handler, microseconds later")
+    CheckEq(Gate.Accept(G, "P1", "Center", 7.0040), true, "a slow handler, 4 ms later")
+    CheckEq(Gate.Accept(G, "P1", "Center", 7.1000), false, "a real second press 0.1 s later")
+end)
+
+Test("Pad.Gate: keyboard Start counts like center; a clock going back does not lock", function()
+    local Gate = LoadModule("Pad.Gate.lua")
+    local G = Gate.New()
+    Gate.Accept(G, "P1", "Start", 2.00)
+    CheckEq(Gate.Accept(G, "P1", "Start", 2.20), false, "Start: 0.25 s too")
+    CheckEq(Gate.Accept(G, "P1", "Start", 1.00), true, "time went back (a new clock): taken")
+end)

@@ -79,6 +79,16 @@ LoadModule("Row.Prefs.lua")(LoadModule("Options.Prefs.lua"))
 function CpuAutoPlayOn()
     return LoadModule("Config.Load.lua")("CpuAutoPlay", "Save/OutFoxPrefs.ini") == true
 end
+-- One gate for the pad in every menu screen (Modules/Pad.Gate.lua): a first press that
+-- repeats the same panel of the same player too soon is not taken; releases and repeats
+-- pass. Gameplay does not use it (the engine's InputDebounceTime covers a bouncing pad).
+local MenuGate = LoadModule("Pad.Gate.lua")
+local MenuGateState = MenuGate.New()
+function MenuPressAccepted(event)
+    if not event or event.type ~= "InputEventType_FirstPress" then return true end
+    return MenuGate.Accept(MenuGateState, event.PlayerNumber or event.controller, event.button, GetTimeSinceStart())
+end
+
 function ApplyCpuAutoPlay()
     local Want = LoadModule("Gameplay.CpuAutoPlay.lua").Controller(CpuAutoPlayOn())
     if PREFSMAN:GetPreference("AutoPlay") == Want then return end

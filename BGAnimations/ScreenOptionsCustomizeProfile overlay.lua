@@ -154,6 +154,8 @@ local function exit_screen(newscreen)
 end
 
 local function input(event)
+    -- a repeat of the same panel too soon is dropped and swallowed (Modules/Pad.Gate.lua)
+    if not MenuPressAccepted(event) then return true end
 	local pn= event.PlayerNumber
 	if not pn then return false end
 	if event.type == "InputEventType_Release" then return false end
