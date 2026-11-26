@@ -1,0 +1,34 @@
+-- PIU/StageBreak.Rules: when a player breaks (40 misses in a row) and when the whole
+-- stage does (every player who joined broke), which is what ends the song and plays
+-- the "HEY! WHY DON'T YOU JUST GET UP AND DANCE MAN?" animation.
+
+local R = LoadModule("PIU/StageBreak.Rules.lua")
+
+Test("StageBreak.ShouldBreak: 40 misses in a row break, 39 do not", function()
+    CheckEq(R.MISSES, 40, "the arcade's 40")
+    CheckEq(R.ShouldBreak(39, "FailType_ImmediateContinue", "PlayerController_Human", false), false, "39")
+    CheckEq(R.ShouldBreak(40, "FailType_ImmediateContinue", "PlayerController_Human", false), true, "40")
+    CheckEq(R.ShouldBreak(55, "FailType_Immediate", "PlayerController_Human", false), true, "more than 40")
+end)
+
+Test("StageBreak.ShouldBreak: also after the life bar emptied (the stage already failed)", function()
+    -- the life bar empties after a few misses and fails the stage; 40 misses still end the song
+    CheckEq(R.ShouldBreak(40, "FailType_ImmediateContinue", "PlayerController_Human", false), true, "failed stage, 40 misses")
+end)
+
+Test("StageBreak.ShouldBreak: never twice, never with fail off or the old autoplay", function()
+    CheckEq(R.ShouldBreak(40, "FailType_ImmediateContinue", "PlayerController_Human", true), false, "already broke")
+    CheckEq(R.ShouldBreak(40, "FailType_Off", "PlayerController_Human", false), false, "fail off")
+    CheckEq(R.ShouldBreak(40, "FailType_Immediate", "PlayerController_Autoplay", false), false, "autoplay")
+    CheckEq(R.ShouldBreak(40, "FailType_Immediate", "PlayerController_Cpu", false), true, "the CPU can break")
+    CheckEq(R.ShouldBreak(nil, "FailType_Immediate", "PlayerController_Human", false), false, "no count")
+end)
+
+Test("StageBreak.AllBroke: every player who joined broke", function()
+    CheckEq(R.AllBroke({ "P1" }, { P1 = true }), true, "one player, broke")
+    CheckEq(R.AllBroke({ "P1" }, {}), false, "one player, playing on")
+    CheckEq(R.AllBroke({ "P1", "P2" }, { P1 = true }), false, "two players, one broke: the song goes on")
+    CheckEq(R.AllBroke({ "P1", "P2" }, { P1 = true, P2 = true }), true, "two players, both broke")
+    CheckEq(R.AllBroke({}, { P1 = true }), false, "nobody joined")
+    CheckEq(R.AllBroke({ "P1" }, nil), false, "no marks yet")
+end)

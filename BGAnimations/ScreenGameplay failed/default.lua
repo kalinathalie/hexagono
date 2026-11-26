@@ -3,13 +3,17 @@
 -- theme's own animation below. This is a transition loaded with the gameplay screen,
 -- so it also gets the screen's own commands when the song starts (On, and Begin, which
 -- the engine plays on every screen): the video, sound and fade use a command of their
--- own, StageBreakStart, played once when the transition starts on a failed stage.
+-- own, StageBreakStart, played once when the transition starts and every player broke
+-- (PIUStageBreak, PIU/StageBreak.Rules.lua). The engine also runs this transition when a
+-- song ends with every life bar empty: then nothing shows and the score screen follows.
 
 -- A broken play is not saved as a record, and nothing is while the operator's CPU AutoPlay
 -- option is on (Modules/Gameplay.CpuAutoPlay.lua): the engine saves the stage's scores when
 -- this transition ends, unless the song options say not to. Saving is set again when the
 -- next gameplay screen loads.
 local CpuAutoPlay = LoadModule("Gameplay.CpuAutoPlay.lua")
+local Rules = LoadModule("PIU/StageBreak.Rules.lua")
+local function AllBroke() return Rules.AllBroke(GAMESTATE:GetHumanPlayers(), PIUStageBreak) end
 local function SaveScores(Save)
     for _, Level in ipairs({ "ModsLevel_Song", "ModsLevel_Current" }) do
         GAMESTATE:GetSongOptionsObject(Level):SaveScore(Save)
@@ -19,7 +23,8 @@ local function WithoutBrokenScores(Frame)
     return Def.ActorFrame {
         InitCommand=function() SaveScores(CpuAutoPlay.SaveScore(CpuAutoPlayOn(), false)) end,
         StartTransitioningCommand=function()
-            if not CpuAutoPlay.SaveScore(CpuAutoPlayOn(), STATSMAN:GetCurStageStats():AllFailed()) then SaveScores(false) end
+            local Broken = STATSMAN:GetCurStageStats():AllFailed() or AllBroke()
+            if not CpuAutoPlay.SaveScore(CpuAutoPlayOn(), Broken) then SaveScores(false) end
         end,
         Frame,
     }
@@ -30,9 +35,9 @@ if Video then
     local Started = false
     return WithoutBrokenScores(Def.ActorFrame {
         StartTransitioningCommand=function(self)
-            local Failed = STATSMAN:GetCurStageStats():AllFailed()
-            Trace("StageBreak: StartTransitioning, all failed: " .. tostring(Failed) .. ", started before: " .. tostring(Started))
-            if Started or not Failed then return end
+            local Broke = AllBroke()
+            Trace("StageBreak: StartTransitioning, all broke: " .. tostring(Broke) .. ", started before: " .. tostring(Started))
+            if Started or not Broke then return end
             Started = true
             self:playcommand("StageBreakStart")
         end,
@@ -54,6 +59,9 @@ if Video then
 end
 
 local t = Def.ActorFrame{
+    -- only a stage break shows it; a song ended with empty life bars goes straight on
+    InitCommand=function(self) self:visible(false) end,
+    StartTransitioningCommand=function(self) self:visible(AllBroke()) end,
 
     Def.Sprite {
         Texture=THEME:GetPathG("", "Gradient background"),

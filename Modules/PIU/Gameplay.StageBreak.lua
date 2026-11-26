@@ -1,16 +1,19 @@
 --[[
-    Arcade fail rules, for players whose fail setting is not Off:
+    Arcade fail rules, for players whose fail setting is not Off (PIU/StageBreak.Rules.lua):
     - the life bar emptying does not stop the song but breaks the grade: the
       player runs on FailType_ImmediateContinue, so the engine marks the stage
       failed when the K-Pump gauge (Gameplay.Life.lua) reaches 0 and the score
       screen shows the broken (grey) grade;
-    - MISSES misses in a row (taps, hold checkpoints and let-go holds, as the
-      engine's miss combo counts them) end the song: the fail type goes back to
-      FailType_Immediate and the life is set to 0. PIUStageBreak[pn] marks it,
-      so the gauge does not refill it and the score screen is skipped.
+    - 40 misses in a row (taps, hold checkpoints and let-go holds, as the engine's
+      miss combo counts them) break the player: the fail type goes back to
+      FailType_Immediate, the life is set to 0 and PIUStageBreak[pn] marks it, so
+      the gauge does not refill it. When every player who joined has broken, the
+      song ends here with SM_BeginFailed: the engine would not end it by itself
+      once the life bar had already failed the stage. The "failed" transition then
+      plays the stage break animation and the score screen is skipped.
     OutFox reads the FailOnMissCombo metric but does not act on it, hence this actor.
 ]]
-local MISSES = 40
+local Rules = LoadModule("PIU/StageBreak.Rules.lua")
 
 PIUStageBreak = PIUStageBreak or {}
 
@@ -29,16 +32,21 @@ return function(pn)
             if Options:FailSetting() ~= "FailType_Off" then SetFail(pn, "FailType_ImmediateContinue") end
         end,
         JudgmentMessageCommand=function(self, params)
-            if params.Player ~= pn or PIUStageBreak[pn] then return end
+            if params.Player ~= pn then return end
             local State = GAMESTATE:GetPlayerState(pn)
-            if State:GetPlayerController() == "PlayerController_Autoplay" then return end
             local Stats = STATSMAN:GetCurStageStats():GetPlayerStageStats(pn)
-            if Stats:GetCurrentMissCombo() < MISSES then return end
-            if State:GetPlayerOptions("ModsLevel_Current"):FailSetting() == "FailType_Off" then return end
+            if not Rules.ShouldBreak(Stats:GetCurrentMissCombo(), State:GetPlayerOptions("ModsLevel_Current"):FailSetting(),
+                State:GetPlayerController(), PIUStageBreak[pn]) then return end
             PIUStageBreak[pn] = true
+            Trace("StageBreak: " .. ToEnumShortString(pn) .. " missed " .. Rules.MISSES .. " in a row")
             SetFail(pn, "FailType_Immediate")
-            local Player = SCREENMAN:GetTopScreen():GetChild("Player" .. ToEnumShortString(pn))
+            local Screen = SCREENMAN:GetTopScreen()
+            local Player = Screen:GetChild("Player" .. ToEnumShortString(pn))
             if Player then Player:SetLife(0) end
+            if Rules.AllBroke(GAMESTATE:GetHumanPlayers(), PIUStageBreak) then
+                Trace("StageBreak: everyone broke, ending the song")
+                Screen:PostScreenMessage("SM_BeginFailed", 0)
+            end
         end,
     }
 end
