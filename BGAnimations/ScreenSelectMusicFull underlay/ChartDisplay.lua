@@ -100,6 +100,8 @@ local function InputHandler(event)
             -- No song start while any command window is open
             if not (PlayerCanMove[PLAYER_1] and PlayerCanMove[PLAYER_2]) then return end
             if ConfirmStart[pn] then
+                -- with two players, the song starts only once both are on READY
+                if not ChartRowModel.CanStart(ConfirmStart, GAMESTATE:GetHumanPlayers()) then return end
                 SongIsChosen = false
 
                 -- Set these or else we crash.

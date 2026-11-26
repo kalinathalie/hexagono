@@ -9,6 +9,8 @@
 --   Kind(Chart) -> "single" | "double" | "other"   (bubble color family)
 --   Move(Index, Count, Step, Wrap, Ready) -> new cursor index | nil (stays): Step -1/+1;
 --       the ends stop the cursor, or wrap with Wrap; a player in READY never moves
+--   CanStart(ready, players) -> true when every player who joined (players) is on READY
+--       (ready[pn]); with two players, one on READY waits for the other
 
 local Row = {}
 
@@ -95,6 +97,14 @@ function Row.Move(Index, Count, Step, Wrap, Ready)
     if New < 1 then return Wrap and Count or nil end
     if New > Count then return Wrap and 1 or nil end
     return New
+end
+
+function Row.CanStart(Ready, Players)
+    if not Players or #Players == 0 then return false end
+    for _, pn in ipairs(Players) do
+        if not (Ready and Ready[pn]) then return false end
+    end
+    return true
 end
 
 return Row

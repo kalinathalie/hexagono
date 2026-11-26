@@ -65,3 +65,12 @@ Test("ChartRow.Move steps the cursor, stops or wraps at the ends, and never move
     CheckEq(Row.Move(3, 5, 1, true, true), nil, "READY: right does nothing, even with wrap")
     CheckEq(Row.Move(1, 0, 1, true, false), nil, "no charts: stays")
 end)
+
+Test("ChartRow.CanStart: the song starts only with every player who joined on READY", function()
+    CheckEq(Row.CanStart({ P1 = true }, { "P1" }), true, "one player on READY")
+    CheckEq(Row.CanStart({ P1 = false }, { "P1" }), false, "one player, not READY")
+    CheckEq(Row.CanStart({ P1 = true, P2 = false }, { "P1", "P2" }), false, "two players, only P1 READY")
+    CheckEq(Row.CanStart({ P1 = true }, { "P1", "P2" }), false, "two players, P2 never confirmed")
+    CheckEq(Row.CanStart({ P1 = true, P2 = true }, { "P1", "P2" }), true, "both READY")
+    CheckEq(Row.CanStart({ P1 = true }, {}), false, "nobody joined")
+end)
