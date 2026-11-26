@@ -1,5 +1,6 @@
 -- center (or Start) presses counted toward leaving (R.ExitPress: the 5th leaves)
 local CenterPressCount = 0
+local Leaving = false     -- presses after the 5th do not start leaving again
 local BasicMode = getenv("IsBasicMode")
 
 local R = LoadModule("Eval.Result.lua")
@@ -31,7 +32,8 @@ local function InputHandler(event)
         -- five presses of the yellow center leave, counted only once the table finished
         local Leave
         CenterPressCount, Leave = R.ExitPress(CenterPressCount, Clock)
-        if Leave then
+        if Leave and not Leaving then
+            Leaving = true
             SCREENMAN:set_input_redirected(PLAYER_1, false)
             SCREENMAN:set_input_redirected(PLAYER_2, false)
             SCREENMAN:GetTopScreen():StartTransitioningScreen("SM_GoToNextScreen")

@@ -85,8 +85,7 @@ end
 local MenuGate = LoadModule("Pad.Gate.lua")
 local MenuGateState = MenuGate.New()
 function MenuPressAccepted(event)
-    if not event or event.type ~= "InputEventType_FirstPress" then return true end
-    return MenuGate.Accept(MenuGateState, event.PlayerNumber or event.controller, event.button, GetTimeSinceStart())
+    return MenuGate.AcceptEvent(MenuGateState, event, GetTimeSinceStart())
 end
 
 function ApplyCpuAutoPlay()

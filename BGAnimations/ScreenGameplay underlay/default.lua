@@ -28,7 +28,7 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
         t[#t+1] = Def.ActorFrame { LoadActor("MeasureCount.lua", {Player = pn, NoteData = NPSData}) }
     end
     
-    -- fail only after 40 misses in a row
+    -- 40 misses in a row by every player end the song (an empty life bar only breaks the grade)
     t[#t+1] = LoadModule("PIU/Gameplay.StageBreak.lua")(pn)
 
     if string.find(TimingMode, "Pump") then

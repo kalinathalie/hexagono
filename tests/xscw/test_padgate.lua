@@ -50,3 +50,25 @@ Test("Pad.Gate: keyboard Start counts like center; a clock going back does not l
     CheckEq(Gate.Accept(G, "P1", "Start", 2.20), false, "Start: 0.25 s too")
     CheckEq(Gate.Accept(G, "P1", "Start", 1.00), true, "time went back (a new clock): taken")
 end)
+
+Test("Pad.Gate.AcceptEvent: the decision rides on the event, so every handler agrees", function()
+    local Gate = LoadModule("Pad.Gate.lua")
+    local G = Gate.New()
+    local E = { PlayerNumber = "P1", button = "Center", type = "InputEventType_FirstPress" }
+    CheckEq(Gate.AcceptEvent(G, E, 10.00), true, "first handler takes it")
+    CheckEq(Gate.AcceptEvent(G, E, 10.20), true, "a slow later handler, same event: still taken")
+    local E2 = { PlayerNumber = "P1", button = "Center", type = "InputEventType_FirstPress" }
+    CheckEq(Gate.AcceptEvent(G, E2, 10.10), false, "a new press 0.1 s later: dropped")
+    CheckEq(Gate.AcceptEvent(G, E2, 10.30), false, "and every handler drops it")
+end)
+
+Test("Pad.Gate.AcceptEvent: releases and repeats pass; a key without button uses GameButton", function()
+    local Gate = LoadModule("Pad.Gate.lua")
+    local G = Gate.New()
+    CheckEq(Gate.AcceptEvent(G, { PlayerNumber = "P1", button = "Center", type = "InputEventType_Release" }, 1.0), true, "release")
+    CheckEq(Gate.AcceptEvent(G, { PlayerNumber = "P1", button = "Center", type = "InputEventType_Repeat" }, 1.0), true, "repeat")
+    Gate.AcceptEvent(G, { PlayerNumber = "P1", GameButton = "Select", type = "InputEventType_FirstPress" }, 2.0)
+    CheckEq(Gate.AcceptEvent(G, { PlayerNumber = "P1", GameButton = "Back", type = "InputEventType_FirstPress" }, 2.05), true,
+        "two different keys without button are not one key")
+    CheckEq(Gate.AcceptEvent(G, nil, 3.0), true, "no event")
+end)
