@@ -356,26 +356,51 @@ function AssembleBasicMode()
     Trace("Done!")
 end
 
--- Saved position of song select (category, group, song) for the master player.
+-- Where song select opens (category, group, song), saved for each player.
 -- At the start of a new game (HexagonoNewGame, set by the title screen) it is a
--- random song of the newest version instead (Modules/Select.StartSong.lua); the
--- choice is saved, so the wheel and the group wheel, which both call this while
--- the screen loads, open on the same song.
+-- random song of the newest version (Modules/Select.StartSong.lua). After a song it is
+-- the song just played (the engine's current song), found by itself: the saved
+-- positions are list positions, and the lists change (with the number of players, for
+-- one), and the player who chose may not be the master player. It looks in each
+-- player's saved group first, master first, then the song's version group. The choice
+-- is saved for every player, so the wheel and the group wheel, which both call this
+-- while the screen loads, open on the same song.
 HexagonoNewGame = HexagonoNewGame or false
+local function PlayerPrefs(pn) return CheckIfUserOrMachineProfile(string.sub(pn, -1) - 1) .. "/OutFoxPrefs.ini" end
+local function SavePosition(Main, Sub, Song)
+    for _, pn in ipairs(GAMESTATE:GetHumanPlayers()) do
+        LoadModule("Config.Save.lua")("GroupMainIndex", Main, PlayerPrefs(pn))
+        LoadModule("Config.Save.lua")("GroupSubIndex", Sub, PlayerPrefs(pn))
+        LoadModule("Config.Save.lua")("SongIndex", Song, PlayerPrefs(pn))
+    end
+end
 function SelectStartPosition()
-    local Dir = CheckIfUserOrMachineProfile(string.sub(GAMESTATE:GetMasterPlayerNumber(), -1) - 1) .. "/OutFoxPrefs.ini"
+    local Start = LoadModule("Select.StartSong.lua")
+    local Master = GAMESTATE:GetMasterPlayerNumber()
+    local function Get(Key, pn) return tonumber(LoadModule("Config.Load.lua")(Key, PlayerPrefs(pn or Master))) end
     if HexagonoNewGame then
         HexagonoNewGame = false
-        local Main, Sub, Song = LoadModule("Select.StartSong.lua").Pick(GroupsList, math.random)
-        if Main then
+        local Main, Sub, Song = Start.Pick(GroupsList, math.random)
+        if Main then SavePosition(Main, Sub, Song) end
+    else
+        local Played = GAMESTATE:GetCurrentSong()
+        if Played then
+            local Candidates = {}
+            local Players = { Master }
             for _, pn in ipairs(GAMESTATE:GetHumanPlayers()) do
-                local PnDir = CheckIfUserOrMachineProfile(string.sub(pn, -1) - 1) .. "/OutFoxPrefs.ini"
-                LoadModule("Config.Save.lua")("GroupMainIndex", Main, PnDir)
-                LoadModule("Config.Save.lua")("GroupSubIndex", Sub, PnDir)
-                LoadModule("Config.Save.lua")("SongIndex", Song, PnDir)
+                if pn ~= Master then Players[#Players + 1] = pn end
+            end
+            for _, pn in ipairs(Players) do
+                local Main, Sub = Get("GroupMainIndex", pn), Get("GroupSubIndex", pn)
+                if Main and Sub then Candidates[#Candidates + 1] = { Main, Sub } end
+            end
+            local Main, Sub, Song = Start.Locate(GroupsList, Candidates, Played:GetSongDir(),
+                function(S) return S:GetSongDir() end)
+            if Main then
+                SavePosition(Main, Sub, Song)
+                return Main, Sub, Song
             end
         end
     end
-    local function Get(Key) return tonumber(LoadModule("Config.Load.lua")(Key, Dir)) end
     return Get("GroupMainIndex"), Get("GroupSubIndex"), Get("SongIndex")
 end
