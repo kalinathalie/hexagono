@@ -217,3 +217,21 @@ Test("Eval.Result.BallArt names the scoreboard's ball for a chart", function()
     CheckEq(R.BallArt("single", nil), nil, "no meter")
     CheckEq(R.BallArt("single", 5.5), nil, "fractional meter")
 end)
+
+Test("Eval.Result.ExitPress: the 5th center press, once the table finished, leaves", function()
+    local R = LoadModule("Eval.Result.lua")
+    CheckEq(R.EXIT_PRESSES, 5, "five presses")
+    local Count, Leave = R.ExitPress(0, 1.0)
+    CheckEq(Count, 0, "before the table finished: not counted"); CheckEq(Leave, false, "and it stays")
+    Count = 0
+    for i = 1, 4 do
+        Count, Leave = R.ExitPress(Count, 4.0)
+        CheckEq(Leave, false, "press " .. i .. " stays")
+    end
+    CheckEq(Count, 4, "four counted")
+    Count, Leave = R.ExitPress(Count, 4.0)
+    CheckEq(Leave, true, "the 5th leaves")
+    CheckEq(Count, 5, "five counted")
+    Count, Leave = R.ExitPress(Count, 9.0)
+    CheckEq(Leave, true, "past five it still leaves")
+end)

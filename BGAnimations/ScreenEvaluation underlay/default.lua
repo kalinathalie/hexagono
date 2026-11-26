@@ -1,5 +1,5 @@
+-- center (or Start) presses counted toward leaving (R.ExitPress: the 5th leaves)
 local CenterPressCount = 0
-local CenterPress3xEnabled = LoadModule("Config.Load.lua")("EvalCenter3xExit", "Save/OutFoxPrefs.ini")
 local BasicMode = getenv("IsBasicMode")
 
 local R = LoadModule("Eval.Result.lua")
@@ -27,19 +27,15 @@ local function InputHandler(event)
     if event.type == "InputEventType_Repeat" or event.type == "InputEventType_Release" then return end
 
     local button = event.button
-    if button == "Center" then
-        -- Ignore the pad (and do not count presses) until the table has finished
-        if not R.CanExit(Clock) then return false end
-        if CenterPressCount == (CenterPress3xEnabled and 2 or 0) then
+    if button == "Center" or button == "Start" then
+        -- five presses of the yellow center leave, counted only once the table finished
+        local Leave
+        CenterPressCount, Leave = R.ExitPress(CenterPressCount, Clock)
+        if Leave then
             SCREENMAN:set_input_redirected(PLAYER_1, false)
             SCREENMAN:set_input_redirected(PLAYER_2, false)
             SCREENMAN:GetTopScreen():StartTransitioningScreen("SM_GoToNextScreen")
-        else
-            CenterPressCount = CenterPressCount + 1
         end
-    elseif button == "Start" then
-        if not R.CanExit(Clock) then return false end
-        SCREENMAN:GetTopScreen():StartTransitioningScreen("SM_GoToNextScreen")
     elseif button == "Back" then
         SCREENMAN:set_input_redirected(PLAYER_1, false)
         SCREENMAN:set_input_redirected(PLAYER_2, false)

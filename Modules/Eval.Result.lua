@@ -22,6 +22,8 @@
 --   IsImage(path) -> boolean
 --   CountAt(final, t, start, duration) -> number
 --   CanExit(elapsed) -> boolean
+--   ExitPress(count, elapsed) -> count, leave   center presses counted once the table finished;
+--       the EXIT_PRESSES-th leaves the screen
 --   IsCounting(t) -> boolean                 the table or the score is counting up
 --   TIMES, COLORS, ROWS -> timings (seconds), colors (hex), and the 7 table rows
 
@@ -187,6 +189,15 @@ end
 
 function R.CanExit(Elapsed)
     return Elapsed >= R.TIMES.InputFrom
+end
+
+-- Leaving the score screen takes five presses of the yellow center (or Start), counted
+-- only once the table finished, so a stray step at the end of the song does not skip it.
+R.EXIT_PRESSES = 5
+function R.ExitPress(Count, Elapsed)
+    if not R.CanExit(Elapsed) then return Count, false end
+    Count = Count + 1
+    return Count, Count >= R.EXIT_PRESSES
 end
 
 -- True while the table numbers or the score count up (the counting tick plays then).
