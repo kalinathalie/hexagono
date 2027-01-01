@@ -41,10 +41,13 @@ with tempfile.TemporaryDirectory() as d:
 
     names = [os.path.basename(p) for p in w.previews(d)]
     check(names == ["b_P.MPG", "a_P.mpg"], "only preview videos, newest pack first: %s" % names)
-    check(w.warm(1 << 30, d, t, head=2000) == [1300, 4000], "small files whole, only the head of each preview")
-    check(w.warm(1 << 30, d, t, head=2000, only_small=True) == [1300, 0], "the repeat leaves the previews out")
-    check(w.warm(1000, d, t, head=2000) == [1000, 0], "stops when the budget is spent")
-    check(w.warm(3000, d, t, head=2000) == [1300, 2000], "the newest pack is what fits")
+    w.WHOLE, w.HEAD, w.TAIL = 4000, 2000, 500
+    check(w.warm(1 << 30, d, t) == [1300, 5000], "small files whole, the head and the tail of each preview")
+    check(w.warm(1 << 30, d, t, only_small=True) == [1300, 0], "the repeat leaves the previews out")
+    check(w.warm(1000, d, t) == [1000, 0], "stops when the budget is spent")
+    check(w.warm(3800, d, t) == [1300, 2500], "the newest pack is what fits")
+    w.WHOLE = 6000
+    check(w.warm(1 << 30, d, t) == [1300, 10000], "a small preview is read whole: opening it reads most of it")
     check(w.read(os.path.join(d, "missing")) == 0, "a file that is gone is skipped")
     m = os.path.join(d, "meminfo")
     with open(m, "w") as f:

@@ -10,7 +10,9 @@ Started by outfox-run with idle disk priority: the game's own reads go first. Wh
 read, in order:
   1. OutFox's song and image caches, the theme's thumbnails and graphics (about 400 MB
      for 1,500 songs)
-  2. the first HEAD bytes of each song's preview video, newest pack first
+  2. each song's preview video, newest pack first: what opening it reads, which is the first
+     HEAD and the last TAIL bytes, or nearly all of a file under WHOLE (low bit rates: OutFox
+     reads the first seconds to find out the format). About 1.7 GB for 1,400 videos
 It stops at half of the free memory, so a smaller Pi just keeps less, and repeats the
 first group every REPEAT seconds while the game runs, so hours of play do not push it out.
 Only one runs at a time.
@@ -26,7 +28,7 @@ DATA = os.path.expanduser("~/.project-outfox")
 THEME = os.path.join(DATA, "Themes", "Infinitesimal")
 LOG = os.path.expanduser("~/.cache/outfox-warm.log")
 LOCK = os.path.expanduser("~/.cache/outfox-warm.lock")
-HEAD = 512 << 10          # opening a preview video reads less than this
+WHOLE, HEAD, TAIL = 6 << 20, 512 << 10, 64 << 10
 REPEAT = 20 * 60
 CHUNK = 1 << 20
 PREVIEW = ("_p.mpg", "_p.mp4", "_p.avi", "_p.mkv", "_p.webm")
@@ -66,11 +68,12 @@ def available(meminfo="/proc/meminfo"):
     return 0
 
 
-def read(path, limit=None):
-    """Reads a file (its first `limit` bytes) and throws it away; returns the bytes read."""
+def read(path, limit=None, start=0):
+    """Reads a file (`limit` bytes from `start`) and throws it away; returns the bytes read."""
     n = 0
     try:
         with open(path, "rb", buffering=0) as f:
+            f.seek(start)
             while limit is None or n < limit:
                 b = f.read(CHUNK if limit is None else min(CHUNK, limit - n))
                 if not b:
@@ -81,15 +84,26 @@ def read(path, limit=None):
     return n
 
 
-def warm(budget, data=DATA, theme=THEME, head=HEAD, only_small=False):
+def read_preview(path):
+    """The parts of a preview video that opening it reads."""
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        return 0
+    if size <= WHOLE:
+        return read(path)
+    return read(path, HEAD) + read(path, TAIL, size - TAIL)
+
+
+def warm(budget, data=DATA, theme=THEME, only_small=False):
     """Reads until the budget is spent; returns the bytes of each group."""
     done = [0, 0]
-    groups = [(small_files(data, theme), None)] + ([] if only_small else [(previews(data), head)])
-    for i, (paths, limit) in enumerate(groups):
+    groups = [(small_files(data, theme), read)] + ([] if only_small else [(previews(data), read_preview)])
+    for i, (paths, reader) in enumerate(groups):
         for p in paths:
             if sum(done) >= budget:
                 return done
-            done[i] += read(p, limit)
+            done[i] += reader(p)
     return done
 
 
