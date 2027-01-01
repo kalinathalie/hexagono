@@ -1,0 +1,34 @@
+-- Select.Voices: which line of the announcer says the name of a group card.
+local Voices = LoadModule("Select.Voices.lua")
+
+Test("Voices.For: the genres and the special groups have a line", function()
+    CheckEq(Voices.For("Genre", "K-POP"), "K-Pop", "k-pop"); CheckEq(Voices.For("Genre", "ORIGINAL"), "Original", "original")
+    CheckEq(Voices.For("Genre", "WORLD MUSIC"), "World Music", "world music"); CheckEq(Voices.For("Genre", "J-MUSIC"), "J-Music", "j-music")
+    CheckEq(Voices.For("Genre", "XROSS"), "Xross", "xross")
+    CheckEq(Voices.For("Special", "Remix"), "Remix", "remix"); CheckEq(Voices.For("Special", "Full Song"), "Full Song", "full song")
+    CheckEq(Voices.For("Special", "Shortcut"), "Shortcut", "short cut"); CheckEq(Voices.For("Special", "Co-op"), "Co-op", "co-op")
+end)
+
+Test("Voices.For: the other cards stay silent", function()
+    for _, Card in ipairs({ { "Group", "14 - XX" }, { "Genre", "VARIETY" }, { "Genre", "RISE" }, { "Special", "All Tunes" }, { "Single", "Single 17" },
+        { "Title", "K" }, { nil, "Genre" }, { nil, "Special" }, { "Genre", nil }, { "Artist", "Remix" }, { "Group", "K-POP" } }) do
+        CheckEq(Voices.For(Card[1], Card[2]), nil, tostring(Card[1]) .. " / " .. tostring(Card[2]))
+    end
+end)
+
+Test("Voices.Files: every line is listed once and exists in Sounds/Voice", function()
+    local Files, Seen = Voices.Files(), {}
+    CheckEq(#Files, 9, "count")
+    for _, Name in ipairs(Files) do
+        Check(not Seen[Name], "once: " .. Name); Seen[Name] = true
+        local File = io.open("Sounds/Voice/" .. Name .. ".ogg", "rb")
+        Check(File ~= nil, "Sounds/Voice/" .. Name .. ".ogg is there")
+        if File then CheckEq(File:read(4), "OggS", Name .. " is an ogg") File:close() end
+    end
+end)
+
+Test("Voices.DELAY: nobody speaks while a blue panel is held", function()
+    local File = io.open("metrics.ini", "r"); local Metrics = File:read("*a"); File:close()
+    local Rate = tonumber(Metrics:match("%[ScreenSelectMusicFull%].-RepeatRate=(%d+)"))
+    Check(Voices.DELAY > 1 / Rate, "longer than the time between two cards of a held panel"); Check(Voices.DELAY <= 0.4, "and still feels immediate")
+end)

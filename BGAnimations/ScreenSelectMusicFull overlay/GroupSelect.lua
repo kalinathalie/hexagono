@@ -5,6 +5,7 @@
 -- the categories, which are then shown as cards themselves. Input handling,
 -- busy state, saved indexes and messages are unchanged.
 local Cards = LoadModule("Select.GroupCards.lua")
+local Voices = LoadModule("Select.Voices.lua")
 local Wheel = LoadModule("Select.Wheel.lua")
 local Info = LoadModule("GroupInfo.lua")(function(key) return THEME:GetString("GroupInfo", key) end)
 
@@ -345,6 +346,37 @@ local t = Def.ActorFrame {
         IsAction=true,
         CloseGroupWheelMessageCommand=function(self) self:play() end
     },
+
+    -- The announcer says the card the wheel stops on (Modules/Select.Voices.lua). Any move cuts the
+    -- line being said; confirming the group lets it finish. The preview goes down under it.
+    (function()
+        local Talk = Def.ActorFrame {
+            Name="Voices",
+            OpenGroupWheelMessageCommand=function(self) self:playcommand("Wait") end,
+            ScrollMainMessageCommand=function(self) self:playcommand("Wait") end,
+            ScrollSubMessageCommand=function(self) self:playcommand("Wait") end,
+            RefreshHighlightMessageCommand=function(self) self:playcommand("Wait") end,
+            CloseGroupWheelMessageCommand=function(self) self:stoptweening() end,
+            WaitCommand=function(self)
+                self:stoptweening()
+                if self.Saying then self:GetChild(self.Saying):stop() self.Saying = nil end
+                self:sleep(Voices.DELAY):queuecommand("Say")
+            end,
+            SayCommand=function(self)
+                if not IsSelectingGroup then return end
+                local Data = CardData(CardCenter)
+                local Name = Voices.For(Data.Category, Data.Name)
+                if not Name then return end
+                self.Saying = Name
+                SOUND:DimMusic(0.35, 1)
+                self:GetChild(Name):play()
+            end,
+        }
+        for _, Name in ipairs(Voices.Files()) do
+            Talk[#Talk + 1] = Def.Sound { Name=Name, File=THEME:GetPathS("", "Voice/" .. Name) }
+        end
+        return Talk
+    end)(),
 
     -- Green title: the current category, or "CATEGORIES" while choosing one
     Def.BitmapText {
