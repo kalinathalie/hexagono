@@ -32,6 +32,7 @@ local Frame = Def.ActorFrame {
             f:xy(Player:GetX(), Player:GetY() + (ReceptorY + (ReceptorYReverse - ReceptorY) * Reverse) * Zoom):zoom(Zoom)
         end)
         Screen:AddInputCallback(function(event)
+            PadStatsEvent("song", event)
             if event.type == "InputEventType_Repeat" then return end
             local c = Column(event)
             if not c then return end

@@ -51,6 +51,9 @@ local t = Def.ActorFrame {
     }
 }
 
+-- the pad's bounce counts go to the disk between screens (Scripts/04 Main.lua)
+t[#t+1] = Def.Actor { ScreenChangedMessageCommand=function() PadStatsWrite() end }
+
 -- The theme's fonts stay loaded for the whole game: each one takes about 0.3 s to load, and
 -- OutFox drops a font when the last screen using it closes, so every screen paid for them again
 for _, Font in ipairs({ "Montserrat extrabold 40px", "Montserrat extrabold 20px", "Montserrat semibold 40px", "Montserrat semibold 20px",

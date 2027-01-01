@@ -115,7 +115,34 @@ end
 -- (the engine's InputDebounceTime covers a bouncing pad).
 local MenuGate = LoadModule("Pad.Gate.lua")
 local MenuGateState = MenuGate.New()
+
+-- What the pad's panels do over the sessions, for setting those times (Modules/Pad.Stats.lua):
+-- counted in every menu and in gameplay, written to Save/PadStats.ini when a screen ends
+local PadStats = LoadModule("Pad.Stats.lua")
+local PadStatsFile = "Save/PadStats.ini"
+local PadStatsState
+function PadStatsEvent(Place, event)
+    if not PadStatsState then
+        local Text
+        if FILEMAN:DoesFileExist(PadStatsFile) then
+            local File = RageFileUtil.CreateRageFile()
+            if File:Open(PadStatsFile, 1) then Text = File:Read() File:Close() end
+            File:destroy()
+        end
+        PadStatsState = PadStats.New(Text)
+    end
+    PadStats.Event(PadStatsState, Place, event, GetTimeSinceStart())
+end
+function PadStatsWrite()
+    if not PadStatsState or not PadStatsState.Dirty then return end
+    PadStatsState.Dirty = false
+    local File = RageFileUtil.CreateRageFile()
+    if File:Open(PadStatsFile, 2) then File:Write(PadStats.Text(PadStatsState)) File:Close() end
+    File:destroy()
+end
+
 function MenuPressAccepted(event, gap)
+    PadStatsEvent("menu", event)
     return MenuGate.AcceptEvent(MenuGateState, event, GetTimeSinceStart(), gap)
 end
 
