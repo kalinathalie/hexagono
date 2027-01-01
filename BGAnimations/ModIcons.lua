@@ -159,8 +159,8 @@ for i = 1, IconAmount do
             InitCommand=function(self)
                 self:y((i > 1 and IconH or 0) + IconH * (i - 1))
                 :zoom(0.6):vertspacing(-12)
-                :wrapwidthpixels((IconW - 4) / self:GetZoom())
-                :maxwidth((IconW - 4) / self:GetZoom())
+                :wrapwidthpixels((IconW - 12) / self:GetZoom())
+                :maxwidth((IconW - 12) / self:GetZoom())
                 :maxheight((IconH - 4) / self:GetZoom())
                 :visible(false)
             end

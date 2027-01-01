@@ -18,7 +18,7 @@ local PX = {
     Titles = Art("Phoenix/Difficulty_BigBalls_Titles 4x2"), -- SINGLE, S. PERFO., DOUBLE, D. PERFO., CO-OP
     BigGlow = Art("Phoenix/Difficulty_BigBalls glow sidetoside"),
 }
-local PhoenixBig = { single = 0, singlep = 1, double = 2, doublep = 3, coop = 4 }
+local PhoenixBig = { single = 0, singlep = 1, double = 2, doublep = 3, coop = 5 }   -- frame 4 of the sheet is empty
 local XS = {
     Panel = Art("XSanity/THEME-HIGHSCOREPANEL 1x2"),
     Big = Art("XSanity/StepBall_Body 3x4"),

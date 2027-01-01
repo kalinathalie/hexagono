@@ -58,7 +58,7 @@ local PX = {
     Big = Art("Phoenix/Difficulty_BigBalls 4x2"),           -- red, magenta, green, blue, yellow
     Titles = Art("Phoenix/Difficulty_BigBalls_Titles 4x2"), -- SINGLE, S. PERFO., DOUBLE, D. PERFO., CO-OP
 }
-local PhoenixBig = { single = 0, singlep = 1, double = 2, doublep = 3, coop = 4 }
+local PhoenixBig = { single = 0, singlep = 1, double = 2, doublep = 3, coop = 5 }   -- frame 4 of the sheet is empty
 local XS = {
     Big = Art("XSanity/StepBall_Body 3x4"),
     BigFrame = Art("XSanity/Difficulty_BigBalls frame"),
