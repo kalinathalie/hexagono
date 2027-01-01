@@ -5,6 +5,7 @@
 -- its place). Input, busy state and messages are the same as before; images
 -- come only from the engine image cache.
 local Wheel = LoadModule("Select.Wheel.lua")
+local Order = LoadModule("Select.SongOrder.lua")
 local Art = LoadModule("Select.Art.lua")
 local PickArt = Art("XSanity/SM-WHEELPICK")
 
@@ -63,8 +64,11 @@ local IsBusy = false
 -- list (handled in the overlay) instead of leaving the screen.
 local OptionsOpen = { PlayerNumber_P1 = false, PlayerNumber_P2 = false }
 
-Songs = GroupsList[GroupMainIndex].SubGroups[GroupSubIndex].Songs
-if SongIndex > #Songs then SongIndex = 1 end
+-- the saved position is the one in the group's own order, whatever the wheel shows
+local Group = GroupsList[GroupMainIndex].SubGroups[GroupSubIndex].Songs
+if SongIndex > #Group then SongIndex = 1 end
+Songs = Order.List(Group, SongsByTitle, SongTitleBefore)
+SongIndex = Order.Index(Songs, Group[SongIndex])
 
 -- Update Songs item targets
 local function UpdateItemTargets(val)
@@ -126,7 +130,7 @@ local function InputHandler(event)
                 if event.type ~= "InputEventType_FirstPress" then return end
 
                 -- Save this for later
-                LastSongIndex = SongIndex
+                LastSongIndex = Order.Index(Group, Songs[SongIndex])
                 LoadModule("Config.Save.lua")("SongIndex", LastSongIndex, CheckIfUserOrMachineProfile(string.sub(pn,-1)-1).."/OutFoxPrefs.ini")
 
                 MESSAGEMAN:Broadcast("MusicWheelStart")
@@ -213,6 +217,15 @@ local t = Def.ActorFrame {
         MESSAGEMAN:Broadcast("Scroll", { Direction = 1 })
     end,
 
+    -- ETC. > TITLE of the command window: the same song, among its new neighbors
+    SongOrderChangedMessageCommand=function(self)
+        local Song = Songs[SongIndex]
+        Songs = Order.List(Group, SongsByTitle, SongTitleBefore)
+        SongIndex = Order.Index(Songs, Song)
+        UpdateItemTargets(SongIndex)
+        MESSAGEMAN:Broadcast("ForceUpdate")
+    end,
+
     OptionsListOpenedMessageCommand=function(self, params) OptionsOpen[params.Player] = true end,
     OptionsListClosedMessageCommand=function(self, params) OptionsOpen[params.Player] = false end,
 
@@ -220,7 +233,8 @@ local t = Def.ActorFrame {
     CloseGroupWheelMessageCommand=function(self, params)
         if params.Silent == false then
             -- Grab the new list of songs from the selected group
-            Songs = GroupsList[GroupIndex].SubGroups[SubGroupIndex].Songs
+            Group = GroupsList[GroupIndex].SubGroups[SubGroupIndex].Songs
+            Songs = Order.List(Group, SongsByTitle, SongTitleBefore)
             -- Reset back to the first song of the list
             SongIndex = 1
             GAMESTATE:SetCurrentSong(Songs[SongIndex])

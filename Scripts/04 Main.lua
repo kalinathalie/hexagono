@@ -2,6 +2,11 @@ LastGroupMainIndex = 0
 LastGroupSubIndex = 0
 LastSongIndex = 0
 
+-- ETC. of the command window (Modules/XSCW.Categories.lua): kept for the songs of a game, not in the
+-- profile, so nobody finds a forgotten PASS days later. PIUPass[pn]: "M", "G" or nil
+PIUPass = {}
+SongsByTitle = false
+
 function OptionNameString(str)
     return THEME:GetString('OptionNames',str)
 end
@@ -12,6 +17,8 @@ function ResetLuaMods(pn)
 	LastGroupMainIndex = 0
 	LastGroupSubIndex = 0
 	LastSongIndex = 0
+    PIUPass[pn] = nil
+    SongsByTitle = false
     local CarryJudgment = LoadModule("Config.Load.lua")("CarryJudgment", "Save/OutFoxPrefs.ini")
     local ProfileDir = "Save/MachineProfile/OutFoxPrefsForPlayerp" .. string.sub(pn,-1) .. "/OutFoxPrefs.ini"
     LoadModule("Config.Save.lua")("AutoVelocity", tostring(200), ProfileDir)

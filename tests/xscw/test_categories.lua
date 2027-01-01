@@ -12,8 +12,12 @@ local function FakeDeps(Overrides)
         Skin = { [P1] = "nx2" },
         NoteSkinNames = { "default", "nx2", "Infinity" },
         Prefs = { [P1] = {} },
-        Judge = "Pump Normal",
+        Judge = "Pump Normal", Pass = {}, ByTitle = false,
     }
+    function D.GetPass(pn) return D.Pass[pn] end
+    function D.SetPass(pn, v) D.Pass[pn] = v end
+    function D.GetByTitle() return D.ByTitle end
+    function D.SetByTitle(on) D.ByTitle = on end
     function D.GetJudge() return D.Judge end
     function D.SetJudge(mode) D.Judge = mode end
     function D.GetPref(pn, key) return D.Prefs[pn][key] end
@@ -31,9 +35,9 @@ local function FakeDeps(Overrides)
     return D
 end
 
-Test("Seven categories in order with their kinds", function()
+Test("Eight categories in order with their kinds", function()
     local C = BuildCategories(FakeDeps())
-    CheckEq(#C, 7, "count"); CheckEq(C[7].Name, "Reset", "7"); CheckEq(C[7].Kind, "action", "Reset kind")
+    CheckEq(#C, 8, "count"); CheckEq(C[7].Name, "Etc", "7"); CheckEq(C[8].Name, "Reset", "8"); CheckEq(C[8].Kind, "action", "Reset kind")
     CheckEq(C[6].Name, "JudgeTiming", "6")
     CheckEq(C[6].Kind, "items", "Judge Timing kind")
     CheckEq(C[1].Name, "Speed", "1")
@@ -333,8 +337,18 @@ end)
 Test("Reset puts everything of the window back", function()
     local D = FakeDeps(); D.AV[P1] = 750; D.AVType[P1] = "Auto"; D.Skin[P1] = "nx2"; D.Judge = "Pump Hard"; D.Prefs[P1] = { ScreenFilter = 1, JudgeOffset = 12 }
     for _, Name in ipairs({ "expand", "randomspeed", "boost", "brake", "hidden", "sudden", "stealth", "dark", "mini" }) do D.Mods[P1][Name] = true end
-    local Reset = BuildCategories(D)[7]; Reset.Apply(P1)
+    D.Pass[P1] = "G"; D.ByTitle = true
+    local Reset = BuildCategories(D)[8]; Reset.Apply(P1)
+    CheckEq(D.Pass[P1], nil, "pass"); CheckEq(D.ByTitle, false, "song order")
     CheckEq(D.AV[P1], 200, "2x"); CheckEq(D.AVType[P1], false, "multiplier"); CheckEq(D.Skin[P1], "default", "noteskin"); CheckEq(D.Judge, "Pump Normal", "judge")
     CheckEq(D.Prefs[P1].ScreenFilter, 0, "background"); CheckEq(D.Prefs[P1].JudgeOffset, 0, "timing")
     for Name, On in pairs(D.Mods[P1]) do CheckEq(On, false, Name) end
+end)
+
+Test("ETC: TITLE, PASS M and PASS G, each on or off; only one PASS at a time", function()
+    local D = FakeDeps(); local Etc = BuildCategories(D)[7]; local Title, M, G = Etc.Items[1], Etc.Items[2], Etc.Items[3]
+    CheckEq(#Etc.Items, 3, "three"); CheckEq(Title.Label .. "," .. M.Label .. "," .. G.Label, "TITLE,PASS M,PASS G", "labels")
+    Title.Apply(P1); CheckEq(D.ByTitle, true, "by title"); CheckEq(Title.IsActive(P1), true, "lit"); Title.Apply(P1); CheckEq(D.ByTitle, false, "and back")
+    M.Apply(P1); CheckEq(D.Pass[P1], "M", "M on"); CheckEq(M.IsActive(P1), true, "M lit"); CheckEq(G.IsActive(P1), false, "G not")
+    G.Apply(P1); CheckEq(D.Pass[P1], "G", "G takes its place"); CheckEq(M.IsActive(P1), false, "M off"); G.Apply(P1); CheckEq(D.Pass[P1], nil, "again turns it off")
 end)

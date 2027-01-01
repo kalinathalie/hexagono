@@ -64,6 +64,10 @@ local Deps = {
     -- Timing windows: a machine preference read when gameplay starts
     GetJudge = function() return LoadModule("Config.Load.lua")("SmartTimings", "Save/OutFoxPrefs.ini") end,
     SetJudge = function(name) LoadModule("Config.Save.lua")("SmartTimings", name, "Save/OutFoxPrefs.ini") end,
+    GetPass = function(pn) return PIUPass[pn] end,
+    SetPass = function(pn, Which) PIUPass[pn] = Which end,
+    GetByTitle = function() return SongsByTitle end,
+    SetByTitle = function(On) SongsByTitle = On MESSAGEMAN:Broadcast("SongOrderChanged") end,
     Text = Text,
 }
 

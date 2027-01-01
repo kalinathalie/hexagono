@@ -12,6 +12,8 @@
 --
 --   GetPref(pn, key) -> value          SetPref(pn, key, value)   (Infinitesimal prefs)
 --   GetJudge() -> timing mode name     SetJudge(name)   (machine-wide, both players)
+--   GetPass(pn) -> "M"|"G"|nil         SetPass(pn, v)   (until the game ends)
+--   GetByTitle() -> bool               SetByTitle(on)   (the wheel's order, both players)
 --
 -- Returns a list of categories, in the order of Graphics/Command/Labels:
 --   { Name, Kind ("items"|"noteskin"|"action"), Label, Description,
@@ -232,6 +234,27 @@ return function(Deps)
     end
     JudgeTiming.DefaultItem = function(pn) return 3 end
 
+    -- ===================== ETC. ======================
+    -- As in the arcade: the order of the songs, and PASS, which ends the song early for who
+    -- wants to try again (Modules/PIU/StageBreak.Rules.lua). One PASS at a time.
+    local function Pass(Which)
+        return {
+            Label = "PASS " .. Which, Description = Deps.Text("Etc_Pass" .. Which),
+            Apply = function(pn) Deps.SetPass(pn, Deps.GetPass(pn) ~= Which and Which or nil) end,
+            IsActive = function(pn) return Deps.GetPass(pn) == Which end,
+        }
+    end
+    local Etc = {
+        Name = "Etc", Kind = "items", Label = Deps.Text("Etc"), Description = Deps.Text("Etc_Desc"),
+        Items = {
+            { Label = "TITLE", Description = Deps.Text("Etc_Title"),
+                Apply = function(pn) Deps.SetByTitle(not Deps.GetByTitle()) end,
+                IsActive = function(pn) return Deps.GetByTitle() == true end },
+            Pass("M"), Pass("G"),
+        },
+        DefaultItem = function(pn) return 1 end,
+    }
+
     -- ===================== RESET =====================
     local Reset = {
         Name = "Reset", Kind = "action", Label = Deps.Text("Reset"), Description = Deps.Text("Reset_Desc"),
@@ -241,6 +264,8 @@ return function(Deps)
             Deps.SetPref(pn, "JudgeOffset", 0)
             Deps.SetNoteSkin(pn, "default")
             Deps.SetJudge("Pump Normal")
+            Deps.SetPass(pn, nil)
+            if Deps.GetByTitle() then Deps.SetByTitle(false) end
             Deps.SetAV(pn, AV_DEFAULT)
             Deps.SetAVType(pn, false)
         end,
@@ -248,5 +273,5 @@ return function(Deps)
 
     -- The order of Phoenix 2, where Reset stands before Speed. Closing is done with the upper
     -- pad panels, so there is no Exit category.
-    return { Speed, AutoVelocity, Display, NoteSkin, Judge, JudgeTiming, Reset }
+    return { Speed, AutoVelocity, Display, NoteSkin, Judge, JudgeTiming, Etc, Reset }
 end

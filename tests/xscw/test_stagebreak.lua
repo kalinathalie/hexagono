@@ -42,3 +42,20 @@ Test("StageBreak.Silence: the song's music goes quiet, the animation has its own
     Check(pcall(R.Silence, {}), "no GetSound")
     Check(pcall(R.Silence, { GetSound = function() return nil end }), "no sound")
 end)
+
+-- ETC. > PASS M and PASS G of the command window
+Test("StageBreak.ShouldPass: PASS M at five misses, wherever they are in the song", function()
+    CheckEq(R.PASS_MISSES, 5, "the arcade's 5")
+    CheckEq(R.ShouldPass("M", 4, 0.5, "PlayerController_Human", false), false, "4"); CheckEq(R.ShouldPass("M", 5, 0.5, "PlayerController_Human", false), true, "5")
+    CheckEq(R.ShouldPass("M", 0, 0, "PlayerController_Human", false), false, "M does not look at the life bar")
+end)
+
+Test("StageBreak.ShouldPass: PASS G when the life bar is empty", function()
+    CheckEq(R.ShouldPass("G", 30, 0.01, "PlayerController_Human", false), false, "almost"); CheckEq(R.ShouldPass("G", 3, 0, "PlayerController_Human", false), true, "empty")
+    CheckEq(R.ShouldPass("G", 30, nil, "PlayerController_Human", false), false, "no life yet")
+end)
+
+Test("StageBreak.ShouldPass: never without a PASS, twice or on autoplay", function()
+    CheckEq(R.ShouldPass(nil, 99, 0, "PlayerController_Human", false), false, "off"); CheckEq(R.ShouldPass("M", 5, 0, "PlayerController_Human", true), false, "already ended")
+    CheckEq(R.ShouldPass("M", 5, 0, "PlayerController_Autoplay", false), false, "autoplay"); CheckEq(R.ShouldPass("M", nil, nil, "PlayerController_Human", false), false, "no counts yet")
+end)

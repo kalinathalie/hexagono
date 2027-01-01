@@ -40,6 +40,7 @@ end
 local function SortSongsByTitle(a, b)
     return ToLower(a:GetTranslitFullTitle()) < ToLower(b:GetTranslitFullTitle())
 end
+SongTitleBefore = SortSongsByTitle   -- for the wheel (Modules/Select.SongOrder.lua)
 
 function AssembleGroupSorting()
     Trace("Creating group sorts...")

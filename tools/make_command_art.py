@@ -8,7 +8,7 @@ third-party file goes in. All in Graphics/Command, twice the theme's pixels:
   Row flash, Text flash   the same boxes lit up, for a moment, when something changes
   Badge, Badge on         the black badge of an option (56 x 44), the second with a green edge
   Bracket         the yellow mark to the left of the cursor (the right one is its mirror)
-  Labels 1x7      the names of the categories, in the order of Modules/XSCW.Categories.lua
+  Labels 1x8      the names of the categories, in the order of Modules/XSCW.Categories.lua
 
 Sizes, places and colors were measured on a Phoenix 2 video at 1920x1080
 (Modules/XSCW.Layout.lua has the places).
@@ -119,6 +119,7 @@ LABELS = [   # lines: (word, width, height) in theme pixels; color of the edge; 
     ([("NOTE", 44, 29), ("SKIN", 44, 29)], (176, 160, 40), ((255, 255, 250), (252, 252, 226), (232, 226, 170))),
     ([("JUDGE", 84, 31)], (38, 74, 236), ((255, 255, 255), (238, 244, 255), (196, 214, 255))),
     ([("JUDGE", 72, 15), ("TIMING", 84, 16)], (206, 24, 172), WHITE),
+    ([("ETC.", 74, 31)], (96, 104, 176), ((255, 255, 255), (244, 246, 255), (206, 212, 240))),
     ([("RESET", 84, 31)], (150, 22, 14), ((255, 250, 120), (255, 232, 40), (236, 190, 10))),
 ]
 CELL = (104, 40)

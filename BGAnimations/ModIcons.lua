@@ -103,6 +103,9 @@ local t = Def.ActorFrame {
             table.insert(PlayerModsArray, 2, THEME:GetString("ModIcons", "Filter") .. "\n" .. (BGANames[BGAFilter] or (BGAFilter .. "%")))
         end
 
+        -- PASS of the command window: it ends the song early, so it is always on sight
+        if PIUPass and PIUPass[pn] then table.insert(PlayerModsArray, "PASS\n" .. PIUPass[pn]) end
+
         -- Music rate
         local RushAmount = GAMESTATE:GetSongOptionsObject("ModsLevel_Song"):MusicRate()
         if RushAmount ~= nil then

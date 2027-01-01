@@ -58,7 +58,7 @@ As artes do Pump It Up, do phyrebird, do XSanity e do scoreboard da LBPIU não e
 |---|---|---|
 | Tela inicial | ↖ ↗ ↙ ↘ ↖ ↗ ↙ ↘ | Opções do operador: mapeamento do tapete, opções do tema, AutoPlay CPU |
 | Seleção de perfil | ↙ ↘ ↙ ↘ ↙ ↘ | Edita o nome ou a foto do perfil |
-| Seleção de músicas | ↙ ↘ ↙ ↘ ↙ ↘ | Janela de comandos: velocidade, Auto Velocity, display, noteskin, judge, judge timing e reset (vale também escolhendo a dificuldade) |
+| Seleção de músicas | ↙ ↘ ↙ ↘ ↙ ↘ | Janela de comandos: velocidade, Auto Velocity, display, noteskin, judge, judge timing, etc. (músicas por título; PASS M e G encerram a música cedo, com 5 misses ou com a barra de vida vazia) e reset (vale também escolhendo a dificuldade) |
 | Seleção de músicas do Basic Mode | ↙ ↖ ● ↗ ↘ ↗ ● ↖ ↙ | Passa para a seleção de músicas completa |
 
 ## Créditos
