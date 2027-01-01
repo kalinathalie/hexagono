@@ -17,12 +17,15 @@
 --   ArtPath(SongDir, ThemeName) -> the same under Thumbs/_art: 1280x720 copy of a larger background
 --   PREVIEW_DELAY   seconds on a song before its music and video load: longer than a held panel
 --       rests on a song and than quick steps, so only the song the player stops on is loaded
+--   VIDEO_DELAY     the same for the video, after the music was read: the video opens in the
+--       thread that draws, and reading both at once makes the SD card slower for it
 --   SHARPEN_DELAY, SHARPEN_STAGGER   the sharp thumbnails, before that, one after the other
 --   IsVideo(Path) -> bool   some songs have a (huge) image as their preview "video"
 
 local Wheel = {}
 
 Wheel.PREVIEW_DELAY = 0.6
+Wheel.VIDEO_DELAY = 0.85
 Wheel.SHARPEN_DELAY, Wheel.SHARPEN_STAGGER = 0.3, 0.04
 
 local X_AT, ZOOM_AT = { 227, 436, 648, 860 }, { 0.82, 0.88, 0.94, 1.0 }

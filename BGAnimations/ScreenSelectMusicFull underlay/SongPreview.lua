@@ -84,7 +84,7 @@ local t = Def.ActorFrame {
 
     Def.Actor {
         Name="Delay",
-        StartCommand=function(self) self:stoptweening():sleep(Wheel.PREVIEW_DELAY):queuecommand("Fire") end,
+        StartCommand=function(self) self:stoptweening():sleep(Wheel.VIDEO_DELAY):queuecommand("Fire") end,
         FireCommand=function(self) self:GetParent():playcommand("Refresh") end,
     },
 

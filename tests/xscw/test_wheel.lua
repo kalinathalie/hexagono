@@ -73,5 +73,6 @@ Test("Wheel.PREVIEW_DELAY: a song loads its music and video only when the player
     Check(Wheel.PREVIEW_DELAY > 1 / Rate, "longer than each repeat")
     Check(Wheel.PREVIEW_DELAY > 0.5, "longer than the pace of quick steps, about two a second")
     Check(Wheel.PREVIEW_DELAY < 1, "but the song does start")
+    Check(Wheel.VIDEO_DELAY >= Wheel.PREVIEW_DELAY + 0.2, "the video opens once the music was read: both at once make the card seek between them")
     Check(Wheel.SHARPEN_DELAY + 3 * Wheel.SHARPEN_STAGGER < Wheel.PREVIEW_DELAY, "the sharp covers come before, not in the same frames")
 end)
