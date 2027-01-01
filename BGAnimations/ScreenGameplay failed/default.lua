@@ -58,21 +58,26 @@ if Video then
     })
 end
 
+local Started = false
 local t = Def.ActorFrame{
     -- only a stage break shows it; a song ended with empty life bars goes straight on
     InitCommand=function(self) self:visible(false) end,
-    StartTransitioningCommand=function(self) self:visible(AllBroke()) end,
+    StartTransitioningCommand=function(self)
+        if Started or not AllBroke() then return end
+        Started = true
+        self:visible(true):playcommand("StageBreakStart")
+    end,
 
     Def.Sprite {
         Texture=THEME:GetPathG("", "Gradient background"),
-        InitCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:zoomto(SCREEN_WIDTH, SCREEN_HEIGHT):Center()
         end
     },
 
     Def.Sprite {
         Texture=THEME:GetPathG("", "ParticlesAndEffects/Stars1"),
-        InitCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:zoom(0.1)
             :diffusealpha(0)
             :sleep(0.5)
@@ -86,7 +91,7 @@ local t = Def.ActorFrame{
 
     Def.Sprite {
         Texture=THEME:GetPathG("", "ParticlesAndEffects/Stars2"),
-        InitCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:zoom(0.1)
             :diffusealpha(0)
             :sleep(0.5)
@@ -100,7 +105,7 @@ local t = Def.ActorFrame{
 
     Def.Sprite {
         Texture=THEME:GetPathG("", "ParticlesAndEffects/Stars3"),
-        InitCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:zoom(0.1)
             :diffusealpha(0)
             :sleep(0.5)
@@ -114,7 +119,7 @@ local t = Def.ActorFrame{
 
     Def.Sprite {
         Texture=THEME:GetPathG("", "ParticlesAndEffects/Circle"),
-        InitCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:xy(SCREEN_CENTER_X, SCREEN_CENTER_Y-100)
             :diffusealpha(0)
             :sleep(0.5)
@@ -129,7 +134,7 @@ local t = Def.ActorFrame{
     
     Def.Sprite {
         Texture=THEME:GetPathG("", "ParticlesAndEffects/Circle"),
-        InitCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:xy(SCREEN_CENTER_X, SCREEN_CENTER_Y+50)
             :diffusealpha(0)
             :sleep(0.5)
@@ -144,7 +149,7 @@ local t = Def.ActorFrame{
 
     Def.Sprite {
         Texture="Hey",
-        InitCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:xy(SCREEN_CENTER_X, SCREEN_CENTER_Y-150)
             :diffusealpha(0)
             :shadowlength(3)
@@ -159,7 +164,7 @@ local t = Def.ActorFrame{
 
     Def.Sprite {
         Texture="GetUpAndDanceMan",
-        InitCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:xy(SCREEN_CENTER_X - 10, SCREEN_CENTER_Y+75)
             :diffusealpha(0)
             :shadowlength(3)
@@ -174,7 +179,7 @@ local t = Def.ActorFrame{
 
     Def.Sound {
         File=THEME:GetPathS("", "Pewwwww"),
-        OnCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:queuecommand("Play")
         end,
         PlayCommand=function(self) self:play() end
@@ -182,7 +187,7 @@ local t = Def.ActorFrame{
 
     Def.Sound {
         File="Voice",
-        OnCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:sleep(0.9)
             :queuecommand("Play")
         end,
@@ -191,7 +196,7 @@ local t = Def.ActorFrame{
 
     Def.Sound {
         File=THEME:GetPathS("", "Boom"),
-        OnCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:sleep(1.8)
             :queuecommand("Play")
         end,
@@ -199,25 +204,19 @@ local t = Def.ActorFrame{
     },
     
     Def.Quad {
-        InitCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:zoomto(SCREEN_WIDTH, SCREEN_HEIGHT)
             :Center():diffuse(1,1,1,1)
-        end,
-
-        OnCommand=function(self)
-            self:accelerate(1)
+            :accelerate(1)
             :diffusealpha(0)
         end
     },
     
     Def.Quad {
-        InitCommand=function(self)
+        StageBreakStartCommand=function(self)
             self:zoomto(SCREEN_WIDTH, SCREEN_HEIGHT)
             :Center():diffuse(0,0,0,0)
-        end,
-
-        OnCommand=function(self)
-            self:sleep(4)
+            :sleep(4)
             :decelerate(1)
             :diffusealpha(1)
         end

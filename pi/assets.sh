@@ -59,14 +59,16 @@ if [ ! -x "$VENV/bin/python" ]; then
     python3 -m venv --system-site-packages "$VENV"
 fi
 # yt-dlp changes often to keep up with YouTube, so it comes from pip, always the newest
-"$VENV/bin/pip" install -q -U "yt-dlp[default]" psd-tools
+"$VENV/bin/pip" install -q -U "yt-dlp[default]" psd-tools \
+    || warn "yt-dlp and psd-tools could not be installed or updated; the videos and some art may fail below"
 PY="$VENV/bin/python"
 
 say "Phoenix art from phyrebird"
 if [ -f "$PX/Channels/BLANK_RED.png" ] && [ -f "$PX/CommandWindow/icons 11x11.png" ] && [ -d "$PX/RecordGrades" ] && [ -f "$PX/Evaluation/info.ini" ]; then
     echo "already there"
 else
-    "$PY" "$HERE/assets/phyrebird.py" "$THEME"
+    "$PY" "$HERE/assets/phyrebird.py" "$THEME" \
+        || warn "the phyrebird art could not be built; the theme falls back to XSanity's or its own. Run this again to retry"
 fi
 
 say "Generated cards and labels"
@@ -83,9 +85,11 @@ fi
 if [ -f "$PX/Channels/CAT_GENRE.png" ] && [ -f "$PX/Channels/C_HDLV_28.png" ] && [ -f "$PX/Channels/C_LV_26.png" ] && [ -f "$PX/Channels/GEN_VARIETY.png" ]; then
     echo "cards already there"
 else
-    "$PY" "$THEME/tools/make_phoenix_cards.py" --channels "$PX/Channels" --font "$FONT"
+    "$PY" "$THEME/tools/make_phoenix_cards.py" --channels "$PX/Channels" --font "$FONT" \
+        || warn "the extra cards could not be made; those groups show XSanity's cards or text"
 fi
-[ -f "$PX/CommandWindow/labels 1x10.png" ] || "$PY" "$THEME/tools/make_phoenix_labels.py"
+[ -f "$PX/CommandWindow/labels 1x10.png" ] || "$PY" "$THEME/tools/make_phoenix_labels.py" \
+    || warn "the command window labels could not be redrawn; it uses the small ones"
 
 say "Phoenix 2 logo"
 [ -f "$PX/Logo/PhoenixLogo.png" ] && echo "already there" || "$PY" "$THEME/tools/make_phoenix_logo.py" \
@@ -161,7 +165,8 @@ say "Player icons"
 
 say "Wheel thumbnails"
 if ls -d "$SONGS"/*/ >/dev/null 2>&1; then
-    (cd "$THEME" && nice -n 10 "$PY" tools/make_thumbs.py)
+    (cd "$THEME" && nice -n 10 "$PY" tools/make_thumbs.py) \
+        || warn "the thumbnails could not be made; the wheel shows OutFox's small cached covers"
 else
     echo "no songs yet: after copying them, run  cd $THEME && python3 tools/make_thumbs.py"
 fi

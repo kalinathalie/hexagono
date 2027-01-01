@@ -98,6 +98,11 @@ install_template "$CONF/desktop/OutFox.desktop" "$DESKTOP_DIR/OutFox.desktop"
 
 say "OutFox preferences, theme options and pad mapping"
 mkdir -p "$DATA/Save"
+# OutFox writes its preferences when it closes: with it open, these would be lost
+if pgrep -x OutFox >/dev/null; then
+    echo "closing OutFox to change its preferences (open it again with outfox-run)"
+    "$HOME/.local/bin/outfox-stop"
+fi
 # set only the listed keys, where OutFox keeps them, including the per-game theme ([Game-pump])
 [ -f "$DATA/Save/Preferences.ini" ] && cp -p "$DATA/Save/Preferences.ini" "$DATA/Save/Preferences.ini.bak-hexagono"
 python3 "$HERE/merge_prefs.py" "$CONF/outfox/Preferences.ini" "$DATA/Save/Preferences.ini"

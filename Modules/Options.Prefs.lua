@@ -153,12 +153,6 @@ return {
         Choices = { OptionNameString('Off'), OptionNameString('On') },
         Values = {false, true}
     },
-    EvalCenter3xExit =
-    {
-        Default = false,
-        Choices = { OptionNameString('Off'), OptionNameString('On') },
-        Values = {false, true}
-    },
     ShowBigBall =
     {
         Default = true,  -- the Phoenix chosen panel shows the big ball

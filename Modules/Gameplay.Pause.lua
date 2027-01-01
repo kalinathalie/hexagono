@@ -85,9 +85,14 @@ local Selections = Def.ActorFrame{
         }
 }
 
+-- a bouncing panel moves the cursor once (Modules/Pad.Gate.lua)
+local PadGate = LoadModule("Pad.Gate.lua")
+local PadState = PadGate.New()
+
 local function ChangeSel(self,offset)
     -- Do not allow cursor to move if we're not in the pause menu.
     if not Paused then return end
+    if offset ~= 0 and not PadGate.Accept(PadState, "pause", offset, GetTimeSinceStart()) then return end
 
     CurSel = CurSel + offset
     if CurSel < 1 then CurSel = 1 end
