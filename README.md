@@ -14,8 +14,8 @@ A [Project OutFox](https://projectoutfox.com) theme that plays like **Pump It Up
 | Group wheel: versions | Group wheel: categories |
 | ![Difficulty chosen, READY](.github/readme/ready.jpg) | ![Command window](.github/readme/command-window.jpg) |
 | Difficulty chosen: MY BEST and READY | Command window |
-| ![Co-op gameplay](.github/readme/gameplay.jpg) | ![Result screen](.github/readme/result.jpg) |
-| Co-op chart: each player's notes in their color | Result screen |
+| ![Gameplay](.github/readme/gameplay.jpg) | ![Result screen](.github/readme/result.jpg) |
+| Gameplay: rainbow life bar, judgments and combo | Result screen |
 
 ## Install
 

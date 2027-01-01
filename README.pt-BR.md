@@ -14,8 +14,8 @@ Um tema do [Project OutFox](https://projectoutfox.com) que joga como o **Pump It
 | Roda de grupos: versões | Roda de grupos: categorias |
 | ![Dificuldade escolhida, READY](.github/readme/ready.jpg) | ![Janela de comandos](.github/readme/command-window.jpg) |
 | Dificuldade escolhida: MY BEST e READY | Janela de comandos |
-| ![Gameplay em co-op](.github/readme/gameplay.jpg) | ![Tela de resultado](.github/readme/result.jpg) |
-| Chart co-op: as notas de cada jogador na sua cor | Tela de resultado |
+| ![Jogada](.github/readme/gameplay.jpg) | ![Tela de resultado](.github/readme/result.jpg) |
+| Jogada: barra de vida arco-íris, julgamentos e combo | Tela de resultado |
 
 ## Instalação
 
