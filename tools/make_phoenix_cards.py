@@ -18,6 +18,7 @@ the same style from the Phoenix cards kept locally in Graphics/Phoenix/Channels
   CAT_*.png       category cards: the blank card background recolored per
                   category with the category name; CAT_DOUBLE is Phoenix's own
                   "DOUBLE DIFFICULTY ZONE" card
+  GEN_VARIETY     the same for the VARIETY genre, which Phoenix has no card for
 
 Inputs in the channels folder: C_LV_01..23, C_LV_24O, C_DLV_05..25, C_DLV_26O,
 BLANK_RED.png (the text-free card background) and ZONE_DOUBLE.png. Text uses a bold italic TTF
@@ -298,6 +299,7 @@ CATEGORIES = {
     "CAT_TITLE": (215, "TITLE", "A ~ Z", None, None),
     "CAT_ARTIST": (28, "ARTIST", "A ~ Z", None, None),
     "CAT_GENRE": (50, "MUSIC", "GENRE", None, None),
+    "GEN_VARIETY": (110, "VARIETY", "MUSIC", None, None),   # a genre of the song packs
 }
 
 

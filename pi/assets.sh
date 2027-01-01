@@ -80,7 +80,7 @@ if [ -z "$FONT" ]; then
     FONT=/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf
     warn "Verdana Bold Italic not found, the extra cards use DejaVu Sans; for the original look install ttf-mscorefonts-installer (it asks you to accept Microsoft's license) and run this again after deleting Graphics/Phoenix/Channels/CAT_GENRE.png"
 fi
-if [ -f "$PX/Channels/CAT_GENRE.png" ] && [ -f "$PX/Channels/C_HDLV_28.png" ] && [ -f "$PX/Channels/C_LV_26.png" ]; then
+if [ -f "$PX/Channels/CAT_GENRE.png" ] && [ -f "$PX/Channels/C_HDLV_28.png" ] && [ -f "$PX/Channels/C_LV_26.png" ] && [ -f "$PX/Channels/GEN_VARIETY.png" ]; then
     echo "cards already there"
 else
     "$PY" "$THEME/tools/make_phoenix_cards.py" --channels "$PX/Channels" --font "$FONT"

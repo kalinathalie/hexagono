@@ -10,6 +10,8 @@
 --   Image(Category, SubName, BannerPath) -> BannerPath for version cards (nil when empty), nil otherwise
 --   PhoenixCard(Category, SubName) -> base name of the Phoenix channel card for that group
 --       (Graphics/Phoenix/Channels/<name>.png, copied locally), or nil when Phoenix has none
+--   VersionBanner(Groups, SubName) -> banner of the version folder with that name, or nil:
+--       song packs may use their own name as the genre (RISE), which has no card
 
 local Cards = {}
 
@@ -44,6 +46,19 @@ function Cards.Image(Category, SubName, BannerPath)
     return BannerPath
 end
 
+function Cards.VersionBanner(Groups, SubName)
+    for _, Main in ipairs(Groups) do
+        if Main.Name == "Group" then
+            for _, Sub in ipairs(Main.SubGroups) do
+                if Cards.Title("Group", Sub.Name):upper() == SubName:upper() then
+                    return Cards.Image("Group", Sub.Name, Sub.Banner)
+                end
+            end
+        end
+    end
+    return nil
+end
+
 local VERSION_CARDS = {
     ["01 - 1ST~3RD"] = "C_LOGO1", ["02 - S.E.~EXTRA"] = "C_LOGO2", ["03 - REBIRTH~PREX 3"] = "C_LOGO3",
     ["04 - EXCEED~ZERO"] = "C_LOGO4", ["05 - NX~NX2"] = "C_LOGO5", ["06 - NX ABSOLUTE"] = "C_NXA",
@@ -52,7 +67,8 @@ local VERSION_CARDS = {
     ["13 - PRIME 2"] = "C_PR2", ["14 - XX"] = "C_XX", ["15 - MOBILE EDITION"] = "C_ME", ["16 - PHOENIX"] = "C_PHOENIX",
 }
 local SPECIAL_CARDS = { ["All Tunes"] = "C_ATUNES", ["Full Song"] = "C_FSONG", ["Shortcut"] = "C_SC", ["Remix"] = "C_RMX", ["Co-op"] = "C_COOP" }
-local GENRE_CARDS = { ["ORIGINAL"] = "C_OT", ["K-POP"] = "C_KP", ["WORLD MUSIC"] = "C_WM", ["J-MUSIC"] = "C_JM", ["XROSS"] = "C_XR" }
+local GENRE_CARDS = { ["ORIGINAL"] = "C_OT", ["K-POP"] = "C_KP", ["WORLD MUSIC"] = "C_WM", ["J-MUSIC"] = "C_JM", ["XROSS"] = "C_XR",
+    ["VARIETY"] = "GEN_VARIETY" }   -- made by tools/make_phoenix_cards.py
 
 -- Category cards and the Single 24-26 / Double 1-4, 26-28 / Half-Double level cards are made locally by
 -- tools/make_phoenix_cards.py in the style of the Phoenix channel cards

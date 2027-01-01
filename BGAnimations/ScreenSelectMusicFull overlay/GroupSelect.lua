@@ -133,6 +133,9 @@ local function CardArt(Data)
     local File
     if Kind == "version" then
         return Cards.Image(Data.Category, Data.Name, Data.Banner), "banner"
+    elseif Kind == "genre" then
+        local Banner = Cards.VersionBanner(GroupsList, Data.Name)
+        if Banner then return Banner, "banner" end
     elseif Kind == "level" then
         -- LEVEL_01..LEVEL_24 are level cards; LEVEL_25 is XSanity's co-op card, so 25+ fall back to text
         local Meter = tonumber(Data.Name:match("(%d+)$") or 0)

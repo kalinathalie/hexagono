@@ -132,3 +132,16 @@ Test("GroupFilter: a category left empty is removed", function()
     local Out = Filter.ForPlayers(L, 2)
     CheckEq(#Out, 1, "special gone"); CheckEq(Out[1].Name, "Single", "single")
 end)
+
+Test("GroupCards.VersionBanner: a genre named like a version folder shows that folder's banner", function()
+    local Groups = {
+        { Name = "Special", SubGroups = { { Name = "RISE", Banner = "/wrong.png" } } },
+        { Name = "Group", SubGroups = { { Name = "14 - XX", Banner = "/xx.png" }, { Name = "Rise", Banner = "/rise.png" }, { Name = "EMPTY", Banner = "" } } },
+    }
+    CheckEq(Cards.VersionBanner(Groups, "RISE"), "/rise.png", "same name, any case")
+    CheckEq(Cards.VersionBanner(Groups, "XX"), "/xx.png", "without the folder's number")
+    CheckEq(Cards.VersionBanner(Groups, "VARIETY"), nil, "no such version")
+    CheckEq(Cards.VersionBanner(Groups, "EMPTY"), nil, "a version without banner")
+    CheckEq(Cards.VersionBanner({}, "RISE"), nil, "no versions at all")
+    CheckEq(Cards.PhoenixCard("Genre", "VARIETY"), "GEN_VARIETY", "variety has a generated card")
+end)
