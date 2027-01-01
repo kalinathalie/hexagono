@@ -7,7 +7,8 @@
 --                              (Steps:GetNumCoOpPlayers), or the description says COOP
 --   SkinFor(noteskin)          the co-op version's name
 --   IsGenerated(noteskin)      a co-op version or one of its color copies ("-coop", "-coop1"..)
---   Choosable(names) -> names  the noteskin list without them
+--   Choosable(names) -> names  the noteskin list without them and without OutFox's
+--                              "debugelements", which writes the names of the parts
 local C = {}
 
 function C.IsCoop(Players, Description)
@@ -29,7 +30,7 @@ end
 function C.Choosable(Names)
     local Out = {}
     for _, Name in ipairs(Names or {}) do
-        if not C.IsGenerated(Name) then Out[#Out + 1] = Name end
+        if not C.IsGenerated(Name) and string.lower(Name) ~= "debugelements" then Out[#Out + 1] = Name end
     end
     return Out
 end

@@ -68,3 +68,8 @@ Test("co-op script: players 2-5 from their copies, the colors repeat from the 6t
     K, E = S.Resolve("P2 Receptor")
     CheckEq(K .. "|" .. E, "fiesta_2|Receptor", "a player's receptor is the shared one")
 end)
+
+Test("Gameplay.Coop.Choosable: OutFox's debug noteskin, which writes the names of its parts, is not offered", function()
+    local C = LoadModule("Gameplay.Coop.lua")
+    CheckEq(table.concat(C.Choosable({ "crystal4k", "DebugElements", "debugelements", "default", "default-coop" }), ","), "crystal4k,default", "list")
+end)

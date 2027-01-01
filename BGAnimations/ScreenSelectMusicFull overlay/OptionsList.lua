@@ -30,7 +30,7 @@ local Reopening = { PlayerNumber_P1 = false, PlayerNumber_P2 = false }
 
 -- Same order the LuaNoteSkins row uses for its choices, so the list
 -- selection index maps directly onto this table.
-local SkinNames = NOTESKIN:GetNoteSkinNames()
+local SkinNames = LoadModule("Gameplay.Coop.lua").Choosable(NOTESKIN:GetNoteSkinNames())
 
 local function GetPlayerSkin(pn)
     return GAMESTATE:GetPlayerState(pn):GetPlayerOptions("ModsLevel_Preferred"):NoteSkin()
