@@ -11,14 +11,29 @@ end)
 
 Test("Voices.For: the other cards stay silent", function()
     for _, Card in ipairs({ { "Group", "14 - XX" }, { "Genre", "VARIETY" }, { "Genre", "RISE" }, { "Special", "All Tunes" }, { "Single", "Single 17" },
-        { "Title", "K" }, { nil, "Genre" }, { nil, "Special" }, { "Genre", nil }, { "Artist", "Remix" }, { "Group", "K-POP" } }) do
+        { "Title", "K" }, { nil, "Genre" }, { nil, "Special" }, { nil, "Half-Double" }, { nil, "Title" }, { "Genre", nil }, { "Artist", "Remix" }, { "Group", "K-POP" } }) do
         CheckEq(Voices.For(Card[1], Card[2]), nil, tostring(Card[1]) .. " / " .. tostring(Card[2]))
     end
 end)
 
+Test("Voices.For: three of the categories have a line", function()
+    CheckEq(Voices.For(nil, "Group"), "Series Zone", "versions"); CheckEq(Voices.For(nil, "Single"), "Difficulty Zone Single", "single")
+    CheckEq(Voices.For(nil, "Double"), "Difficulty Zone Double", "double")
+end)
+
+Test("Voices.SoundIn: the line that comes with a song pack, in its info folder", function()
+    CheckEq(Voices.SoundIn({ "banner.png", "Sound.mp3" }), "Sound.mp3", "mp3"); CheckEq(Voices.SoundIn({ "sound.OGG" }), "sound.OGG", "any case")
+    CheckEq(Voices.SoundIn({ "info.txt", "sound.mp3.bak" }), nil, "no sound"); CheckEq(Voices.SoundIn({}), nil, "empty folder"); CheckEq(Voices.SoundIn(nil), nil, "no folder")
+end)
+
+Test("Voices.PackDir: the folder of the pack, from one of its songs", function()
+    CheckEq(Voices.PackDir("/Songs/14 - XX/1653 - Adios/"), "/Songs/14 - XX/", "songs"); CheckEq(Voices.PackDir("/AdditionalSongs/A/B/"), "/AdditionalSongs/A/", "another folder")
+    CheckEq(Voices.PackDir(""), nil, "no folder"); CheckEq(Voices.PackDir(nil), nil, "nil")
+end)
+
 Test("Voices.Files: every line is listed once and exists in Sounds/Voice", function()
     local Files, Seen = Voices.Files(), {}
-    CheckEq(#Files, 9, "count")
+    CheckEq(#Files, 12, "count")
     for _, Name in ipairs(Files) do
         Check(not Seen[Name], "once: " .. Name); Seen[Name] = true
         local File = io.open("Sounds/Voice/" .. Name .. ".ogg", "rb")

@@ -170,6 +170,9 @@ say "Wheel thumbnails"
 if ls -d "$SONGS"/*/ >/dev/null 2>&1; then
     (cd "$THEME" && nice -n 10 "$PY" tools/make_thumbs.py) \
         || warn "the thumbnails could not be made; the wheel shows OutFox's small cached covers"
+    say "Version names said by the announcer (from the song packs that bring them)"
+    (cd "$THEME" && "$PY" tools/make_voices.py) \
+        || warn "the announcer's lines could not be leveled; the theme plays the song packs' own files"
     say "Light preview videos (about 80 minutes the first time for 1,500 songs; it can be stopped and resumed)"
     (cd "$THEME" && nice -n 10 "$PY" tools/make_clips.py) \
         || warn "the light previews could not be made; the song select plays the originals, which can freeze it for an instant"

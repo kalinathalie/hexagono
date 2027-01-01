@@ -361,8 +361,23 @@ local t = Def.ActorFrame {
     -- The announcer says the card the wheel stops on (Modules/Select.Voices.lua). Any move cuts the
     -- line being said; confirming the group lets it finish. The preview goes down under it.
     (function()
+        -- the versions' lines come with the song packs: the leveled copy (tools/make_voices.py)
+        -- or the pack's own file
+        local Versions = {}
+        for _, Main in ipairs(GroupsList) do
+            for _, Sub in ipairs(Main.Name == "Group" and Main.SubGroups or {}) do
+                local Path = ThemeDir .. "Thumbs/_voices/" .. Sub.Name .. ".ogg"
+                if not FILEMAN:DoesFileExist(Path) then
+                    local Pack = Sub.Songs[1] and Voices.PackDir(Sub.Songs[1]:GetSongDir())
+                    local Name = Pack and Voices.SoundIn(FILEMAN:GetDirListing(Pack .. "info/"))
+                    Path = Name and Pack .. "info/" .. Name
+                end
+                Versions[Sub.Name] = Path or nil
+            end
+        end
         local function Line()
             local Data = CardData(CardCenter)
+            if Data.Category == "Group" then return Versions[Data.Name] and "Version " .. Data.Name end
             return Voices.For(Data.Category, Data.Name)
         end
         local Talk = Def.ActorFrame {
@@ -393,6 +408,7 @@ local t = Def.ActorFrame {
         for _, Name in ipairs(Voices.Files()) do
             Talk[#Talk + 1] = Def.Sound { Name=Name, File=THEME:GetPathS("", "Voice/" .. Name) }
         end
+        for Name, Path in pairs(Versions) do Talk[#Talk + 1] = Def.Sound { Name="Version " .. Name, File=Path } end
         return Talk
     end)(),
 
