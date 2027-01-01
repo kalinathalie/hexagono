@@ -390,18 +390,18 @@ local t = Def.ActorFrame {
             WaitCommand=function(self)
                 self:stoptweening()
                 if self.Saying then self:GetChild(self.Saying):stop() self.Saying = nil end
-                -- the music goes down slowly, so it starts before the voice
-                self:sleep(Voices.DELAY - 0.2):queuecommand("Dim"):sleep(0.2):queuecommand("Say")
+                self:queuecommand("Dim"):sleep(Voices.DELAY):queuecommand("Say")
             end,
+            -- the music goes down slowly (the engine takes 0.7 s), so it starts before the voice
             DimCommand=function(self)
-                if IsSelectingGroup and not BlueHeld() and Line() then SOUND:DimMusic(0.3, 1.2) end
+                if IsSelectingGroup and Line() then SOUND:DimMusic(0.3, Voices.DELAY + 0.2) end
             end,
             SayCommand=function(self)
                 if not IsSelectingGroup then return end
                 if BlueHeld() then self:sleep(0.05):queuecommand("Say") return end
                 self.Saying = Line()
                 if not self.Saying then return end
-                SOUND:DimMusic(0.3, 1)
+                SOUND:DimMusic(0.3, Voices.DimTime(CardData(CardCenter).Category))
                 self:GetChild(self.Saying):play()
             end,
         }

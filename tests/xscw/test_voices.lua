@@ -21,6 +21,11 @@ Test("Voices.For: three of the categories have a line", function()
     CheckEq(Voices.For(nil, "Double"), "Difficulty Zone Double", "double")
 end)
 
+Test("Voices.DimTime: the music stays down for the whole line: versions and categories are phrases", function()
+    CheckEq(Voices.DimTime("Genre"), 1, "a word"); CheckEq(Voices.DimTime("Special"), 1, "a word")
+    CheckEq(Voices.DimTime("Group"), 2.2, "a version"); CheckEq(Voices.DimTime(nil), 2.2, "a category")
+end)
+
 Test("Voices.SoundIn: the line that comes with a song pack, in its info folder", function()
     CheckEq(Voices.SoundIn({ "banner.png", "Sound.mp3" }), "Sound.mp3", "mp3"); CheckEq(Voices.SoundIn({ "sound.OGG" }), "sound.OGG", "any case")
     CheckEq(Voices.SoundIn({ "info.txt", "sound.mp3.bak" }), nil, "no sound"); CheckEq(Voices.SoundIn({}), nil, "empty folder"); CheckEq(Voices.SoundIn(nil), nil, "no folder")

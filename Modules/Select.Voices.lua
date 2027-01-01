@@ -6,6 +6,7 @@
 --   SoundIn(Files) -> the first sound of a list of file names, or nil. Song packs may bring the
 --       announcer's line for their version in <pack>/info
 --   PackDir(SongDir) -> the pack's folder, from the folder of one of its songs
+--   DimTime(Category) -> seconds the music stays down for a line of that category
 --   Files() -> the file names, in order
 --   DELAY   seconds the wheel must stay on a card: passing by is silent. Nor does it speak while a
 --       blue panel is held, which starts to scroll after half a second
@@ -31,6 +32,10 @@ function Voices.SoundIn(Files)
         if Ext == "ogg" or Ext == "mp3" or Ext == "wav" then return Name end
     end
     return nil
+end
+
+function Voices.DimTime(Category)
+    return LINES[Category or ""] and 1 or 2.2
 end
 
 function Voices.PackDir(SongDir)
