@@ -5,10 +5,12 @@
                                       title, the curved wall of the wheel between two lines of green
                                       light, and the dark floor under the difficulty balls
   Graphics/Select/Dome.png            1280x112: the dark dome behind the top bar, with its green line
-  Graphics/Select/Balls 7x1.png       the difficulty balls: single, double, single and double
+  Graphics/Select/Balls 7x1 (doubleres).png   the difficulty balls: single, double, single and double
                                       performance, empty, half-double, co-op (the order of the art it
                                       replaces, "fullbar balls 7x1")
-  Fonts/Ball digits 12x1 (doubleres).png, Ball digits.ini   the levels inside the balls
+  Fonts/Ball digits 12x1 (doubleres).png, Ball digits.ini   the levels inside the balls;
+                                      Big level: the one of the large ball (the
+                                      engine joins fonts whose names start alike)
   Fonts/Block 16x5 (doubleres).png, Block.ini   block capitals, as the arcade's titles
   Graphics/Background/Menu.jpg        1280x720: the dark green hall behind the other menus
   Graphics/UI/Profile card (doubleres).png   the frame of the profile list
@@ -110,7 +112,8 @@ def stage(seed=26):
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
 
 
-def dome_image(h=112):
+def dome_image(h=112, seed=5):
+    rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:h, 0:W].astype(np.float64)
     d = y - dome(x)
     inside = np.clip(-d + .5, 0, 1)
@@ -120,6 +123,21 @@ def dome_image(h=112):
     alpha = .93 * inside
     c, s = light(d, .9)
     s = s * np.clip((np.abs(x - W / 2) + 40) / 120, .55, 1)
+    # a band of light over the middle of the line, mint inside, ragged with flames at its edges
+    thick = 7.5 * np.exp(-((x - W / 2) / 235) ** 4) + .01
+    jag = np.zeros((2, W))
+    for step, power in ((34, 2.0), (13, 1.6), (5, 1.1)):
+        for side in (0, 1):
+            knots = rng.random(W // step + 3) ** 2
+            jag[side] += power * np.interp(np.arange(W) / step, np.arange(len(knots)), knots)
+    reach = np.where(d < 0, thick + jag[0] * thick / 7.5, thick + jag[1] * thick / 7.5)
+    band = np.clip((reach - np.abs(d)) / 2.2, 0, 1)
+    halo = np.exp(-np.maximum(np.abs(d) - reach, 0) / 9) * thick / 7.5 * .55
+    mint = np.clip(1 - np.abs(d) / np.maximum(thick, .5), 0, 1)[..., None] ** .7
+    glow = np.array([40, 236, 44.0]) * (1 - mint) + np.array([96, 255, 138.0]) * mint
+    b = np.clip(np.maximum(band, halo), 0, 1) * np.clip(thick / 4, 0, 1)
+    c = c * (1 - b[..., None]) + glow * b[..., None]
+    s = np.maximum(s, b)
     out_a = s + alpha * (1 - s)
     rgb = (c * s[..., None] + color * (alpha * (1 - s))[..., None]) / np.maximum(out_a, 1e-6)[..., None]
     return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.clip(out_a * 255, 0, 255)]).astype(np.uint8), "RGBA")
@@ -158,8 +176,37 @@ def ball(colors, size=76, r=33.0, ss=3):
     return Image.fromarray(a, "RGBA").resize((size, size), Image.LANCZOS)
 
 
+# the same balls as plain discs: the color of the rim and of the face
+DISCS = [
+    ((255, 58, 40), (206, 18, 20)),        # single
+    ((70, 255, 76), (20, 148, 38)),        # double
+    ((240, 110, 255), (150, 32, 200)),     # single performance
+    ((88, 172, 255), (26, 84, 206)),       # double performance
+    None,                                  # empty: the dark glass
+    ((90, 240, 255), (14, 146, 176)),      # half-double
+    ((255, 236, 70), (214, 150, 10)),      # co-op
+]
+
+
+def disc_ball(colors, size=76, r=33.0, k=2, ss=2):
+    """A plain disc inside the metal rim of the large ball, seen from the front."""
+    n = size * k * ss
+    y, x = (np.mgrid[0:n, 0:n] + .5) / (k * ss) - size / 2
+    d, a = np.hypot(x, y) / r, np.arctan2(y, x)
+    rim, face = (np.array(c, float) for c in colors)
+    img = np.zeros((n, n, 3)) + face * np.clip(1.06 - .16 * y / r, 0, 1.25)[..., None]
+    line = lambda at, w: np.exp(-((d - at) / w) ** 2)
+    img = over(img, rim * .28, np.clip((d - .86) * 40, 0, 1))             # the metal of the rim
+    light = .72 + .28 * np.cos(a + 2.2)                                   # lit from the upper left
+    img = over(img, rim, np.clip(line(.945, .040) * light * 1.2, 0, 1))
+    img = over(img, np.array([255, 255, 255.0]), line(.955, .016) * np.clip(np.cos(a + 2.2), 0, 1) ** 6 * .8)
+    edge = np.clip((1.005 - d) * r * k, 0, 1)
+    px = np.dstack([np.clip(img, 0, 255), edge * 255]).astype(np.uint8)
+    return Image.fromarray(px, "RGBA").resize((size * k, size * k), Image.LANCZOS)
+
+
 def ball_sheet():
-    cells = [ball(c) for c in BALLS]
+    cells = [disc_ball(c) if c else ball(BALLS[i], 152, 66.0) for i, c in enumerate(DISCS)]
     w, h = cells[0].size
     sheet = Image.new("RGBA", (w * len(cells), h), (0, 0, 0, 0))
     for i, c in enumerate(cells):
@@ -376,6 +423,9 @@ Line 0=%s
 """
 
 
+LARGE_INI = DIGITS_INI.replace("=27", "=54").replace("=5\n", "=10\n").replace("=32", "=64").replace("=3\n", "=6\n")
+
+
 def ball_digits(cap=44, cell=(56, 64)):
     """White block digits with a dark edge, 22 theme pixels tall."""
     sheet = Image.new("RGBA", (cell[0] * len(CHARS), cell[1]), (0, 0, 0, 0))
@@ -455,7 +505,7 @@ def main():
     a = ap.parse_args()
     g = os.path.join(a.out, "Graphics", "Select")
     os.makedirs(g, exist_ok=True)
-    for name, im in (("Stage", stage()), ("Dome", dome_image()), ("Balls 7x1", ball_sheet())):
+    for name, im in (("Stage", stage()), ("Dome", dome_image()), ("Balls 7x1 (doubleres)", ball_sheet())):
         im.save(os.path.join(g, name + ".png"), optimize=True)
         print("%-12s %s %d KB" % (name, im.size, os.path.getsize(os.path.join(g, name + ".png")) // 1024))
     for folder, name, im in (("Background", "Menu.jpg", menu()), ("UI", "Profile card (doubleres).png", profile_card()),
@@ -485,6 +535,10 @@ def main():
     ball_digits().save(os.path.join(fonts, "Ball digits 12x1 (doubleres).png"), optimize=True)
     with open(os.path.join(fonts, "Ball digits.ini"), "w", newline="\n") as h:
         h.write(DIGITS_INI % (CHARS, "\n".join("%d=%d" % (i, 23) for i in range(len(CHARS)))))
+    # the same digits for the large ball, drawn at their size
+    ball_digits(88, (112, 128)).save(os.path.join(fonts, "Big level 12x1 (doubleres).png"), optimize=True)
+    with open(os.path.join(fonts, "Big level.ini"), "w", newline="\n") as h:
+        h.write(LARGE_INI % (CHARS, "\n".join("%d=%d" % (i, 46) for i in range(len(CHARS)))))
 
 
 if __name__ == "__main__":

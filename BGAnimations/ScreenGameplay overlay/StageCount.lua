@@ -1,5 +1,5 @@
 -- The STAGE plate of Phoenix 2, between the two life bars. In double the bar takes the center: the
--- plate goes to its left, since the logo is on the right
+-- plate goes to its left
 local pn = GAMESTATE:GetMasterPlayerNumber()
 local IsDouble = GAMESTATE:GetCurrentStyle():GetStyleType() == "StyleType_OnePlayerTwoSides"
 local IsCenter = GAMESTATE:GetNumPlayersEnabled() == 1 and (IsDouble or Center1Player() or GAMESTATE:GetIsFieldCentered(pn))

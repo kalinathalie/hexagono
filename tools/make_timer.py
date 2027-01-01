@@ -75,8 +75,8 @@ def inside_color(u, y, smoke):
 def frame_images():
     per = SCALE * SS
     u, y = grid(per)
-    outer = shape(u, y, 0, 0, 0, 1.5 * per)
-    inner = shape(u, y, TOP, SIDE, BOTTOM, 1.0 * per)
+    outer = shape(u, y, 0, 0, 0, 3.4 * per)
+    inner = shape(u, y, TOP, SIDE, BOTTOM, 3.0 * per)
     h, w = u.shape
     smoke_a, smoke_b = noise(h, w, 7), noise(h, w, 11)
 
@@ -169,7 +169,7 @@ def cell(ch):
     halo = np.asarray(Image.fromarray((outline * 255).astype(np.uint8)).filter(
         ImageFilter.GaussianBlur(HALO * UNIT * SS * 0.6)), dtype=np.float64) / 255
     yy = np.linspace(0, 1, big)[:, None] * np.ones((1, big))
-    white = 255 - 22 * yy
+    white = 255 - 8 * yy
     rgb = np.dstack([white * m] * 3)
     alpha = np.maximum(m, np.maximum(outline, np.minimum(1, halo * 1.1)))
     rgba = np.dstack([rgb, alpha * 255]).astype(np.uint8)

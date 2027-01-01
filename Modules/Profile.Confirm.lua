@@ -16,6 +16,10 @@
 --       engine still counts a player who unjoined as human (GAMESTATE:IsHumanPlayer
 --       follows the style once there is one), so a dropped player stayed on screen and
 --       profile select waited for them.
+--   StyleForSelect(styleType, joined) -> "single" when one player is at song select under any
+--       other style, else nil. The style of the last song stays: after a double one the engine
+--       gives both pads to the player, so the free pad moved the wheel and its center chose a
+--       song instead of joining.
 
 local Confirm = {}
 
@@ -41,6 +45,11 @@ local TWO_PLAYERS = { StyleType_TwoPlayersTwoSides = true, StyleType_TwoPlayersS
 
 function Confirm.StyleAfterDrop(styleType)
     return TWO_PLAYERS[styleType] and "single" or nil
+end
+
+function Confirm.StyleForSelect(styleType, joined)
+    if joined ~= 1 or not styleType or styleType == "StyleType_OnePlayerOneSide" then return nil end
+    return "single"
 end
 
 return Confirm

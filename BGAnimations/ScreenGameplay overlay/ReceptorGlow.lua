@@ -4,6 +4,8 @@
 local pn = ...
 
 local ReceptorColumns = LoadModule("Gameplay.ReceptorColumns.lua")
+local Columns = LoadModule("Gameplay.Columns.lua")     -- where Columns.lua puts the arrows
+local Skin = GAMESTATE:GetPlayerState(pn):GetPlayerOptions("ModsLevel_Preferred"):NoteSkin()
 local ReceptorY = THEME:GetMetric("Player", "ReceptorArrowsYStandard")
 local ReceptorYReverse = THEME:GetMetric("Player", "ReceptorArrowsYReverse")
 
@@ -47,7 +49,7 @@ for c = 1, NumColumns do
     Frame[#Frame + 1] = Def.Sprite {
         Name="Glow" .. c,
         Texture=THEME:GetPathG("", "Gameplay/ReceptorGlow"),
-        InitCommand=function(self) self:x(Info.XOffset):zoomto(84, 84):blend("BlendMode_Add"):diffusealpha(0) end,
+        InitCommand=function(self) self:x(Info.XOffset + Columns.Shift(Skin, Info.XOffset)):zoomto(84, 84):blend("BlendMode_Add"):diffusealpha(0) end,
         PressCommand=function(self) self:stoptweening():diffusealpha(0.7):linear(0.12):diffusealpha(0.42) end,
         LiftCommand=function(self) self:stoptweening():linear(0.12):diffusealpha(0) end,
     }

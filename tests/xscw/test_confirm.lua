@@ -41,3 +41,13 @@ Test("Confirm: dropping a player who joined mid-session goes back to a one-playe
     CheckEq(Confirm.StyleAfterDrop("StyleType_OnePlayerOneSide"), nil, "already one player")
     CheckEq(Confirm.StyleAfterDrop(nil), nil, "no style yet (joined on the title screen)")
 end)
+
+Test("Song select alone: a double style gives way to single, so the other pad is not the player's", function()
+    local Confirm = LoadModule("Profile.Confirm.lua")
+    CheckEq(Confirm.StyleForSelect("StyleType_OnePlayerTwoSides", 1), "single", "after a double or half-double song")
+    CheckEq(Confirm.StyleForSelect("StyleType_TwoPlayersTwoSides", 1), "single", "the other player left")
+    CheckEq(Confirm.StyleForSelect("StyleType_OnePlayerOneSide", 1), nil, "already single")
+    CheckEq(Confirm.StyleForSelect("StyleType_TwoPlayersTwoSides", 2), nil, "two players stay in versus")
+    CheckEq(Confirm.StyleForSelect("StyleType_OnePlayerTwoSides", 2), nil, "with two players the song start sets the style")
+    CheckEq(Confirm.StyleForSelect(nil, 1), nil, "no style yet")
+end)

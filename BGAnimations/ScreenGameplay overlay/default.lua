@@ -32,17 +32,9 @@ local t = Def.ActorFrame {
     LoadActor("../CreditLine"),
 }
 
--- the game's logo in the top right corner, as in the arcade (local art)
-local Logo = LoadModule("Select.Art.lua")("Phoenix/Logo/PhoenixLogo")
-if Logo then
-    t[#t+1] = Def.Sprite {
-        Texture=Logo,
-        InitCommand=function(self) self:scaletofit(1092, 10, 1276, 92):diffusealpha(0) end,
-        OnCommand=function(self) self:linear(0.5):diffusealpha(1) end,
-    }
-end
-
 for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
+    -- wide noteskins: the columns far enough apart for the arrows not to overlap
+    t[#t+1] = LoadActor("Columns.lua", pn)
     -- glow on the receptors of the pressed panels, for any noteskin
     t[#t+1] = LoadActor("ReceptorGlow.lua", pn)
     -- notes the chart marks as hidden stay invisible (still judged)

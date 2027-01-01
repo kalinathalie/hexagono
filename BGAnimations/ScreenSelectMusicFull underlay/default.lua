@@ -1,4 +1,10 @@
 setenv("IsBasicMode", false)
+
+-- back from a double song: the free pad is not the player's any more (Modules/Profile.Confirm.lua)
+local LastStyle = GAMESTATE:GetCurrentStyle()
+local OnePlayer = LoadModule("Profile.Confirm.lua").StyleForSelect(LastStyle and LastStyle:GetStyleType(), GAMESTATE:GetNumSidesJoined())
+if OnePlayer then GAMESTATE:SetCurrentStyle(OnePlayer) end
+
 -- Song select screen, Phoenix layout (top to bottom): profile bar (overlay),
 -- preview strip, title / artist / BPM, jacket wheel, difficulty row with
 -- records, footer. Picking a song slides the wheel away, moves the row up and

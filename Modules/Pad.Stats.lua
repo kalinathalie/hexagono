@@ -5,7 +5,7 @@
 --
 --   New(text) -> stats                        text: what Text returned before, or nil
 --   Event(stats, place, event, now) -> bool   an engine input event; true when it counted. Only
---       presses and releases of the pad (a joystick), once per event; place: "menu" or "song"
+--       presses and releases of the pad (any device but the keyboard), once per event; place: "menu" or "song"
 --   Press(stats, place, pn, button, now), Release(stats, pn, button, now)
 --   Text(stats) -> one line per panel: place.player.panel=presses,<25,<40,<60,<90,<130,<180 (ms)
 local Stats = {}
@@ -50,7 +50,7 @@ end
 function Stats.Event(S, Place, event, Now)
     if type(event) ~= "table" or event[MARK] then return false end
     local Device = event.DeviceInput and tostring(event.DeviceInput.device) or ""
-    if not (Device:find("Joy", 1, true) or Stats.AnyDevice) then return false end
+    if Device == "" or Device:find("Key", 1, true) then return false end
     local pn, Button = tostring(event.PlayerNumber):match("P%d$"), event.button
     if not pn or not Button then return false end
     if event.type == "InputEventType_FirstPress" then Stats.Press(S, Place, pn, Button, Now)
