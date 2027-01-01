@@ -20,6 +20,8 @@
 --   VIDEO_DELAY     the same for the video, after the music was read: the video opens in the
 --       thread that draws, and reading both at once makes the SD card slower for it
 --   SHARPEN_DELAY, SHARPEN_STAGGER   the sharp thumbnails, before that, one after the other
+--   ClipPath(SongDir, ThemeName) -> Thumbs/_clips/<pack>/<song>.mp4, the light copy of the preview
+--       video (tools/make_clips.py), which opens without freezing the screen
 --   IsVideo(Path) -> bool   some songs have a (huge) image as their preview "video"
 
 local Wheel = {}
@@ -62,15 +64,16 @@ function Wheel.ImageKind(HasJacket, HasBanner)
 end
 
 -- "/Songs/<pack>/<song>/" (any top folder) -> "/Themes/<theme>/Thumbs/<pack>/<song>.jpg"
-local function Made(SongDir, ThemeName, Folder)
+local function Made(SongDir, ThemeName, Folder, Ext)
     if not SongDir or SongDir == "" then return nil end
     local Rest = SongDir:gsub("/+$", ""):gsub("^/?[^/]+", "")
     if Rest == "" then return nil end
-    return "/Themes/" .. ThemeName .. "/Thumbs" .. Folder .. Rest .. ".jpg"
+    return "/Themes/" .. ThemeName .. "/Thumbs" .. Folder .. Rest .. (Ext or ".jpg")
 end
 function Wheel.ThumbPath(SongDir, ThemeName) return Made(SongDir, ThemeName, "") end
 function Wheel.StripPath(SongDir, ThemeName) return Made(SongDir, ThemeName, "/_strips") end
 function Wheel.ArtPath(SongDir, ThemeName) return Made(SongDir, ThemeName, "/_art") end
+function Wheel.ClipPath(SongDir, ThemeName) return Made(SongDir, ThemeName, "/_clips", ".mp4") end
 
 local VIDEO = { mpg = true, mpeg = true, mp4 = true, avi = true, mkv = true, webm = true, mov = true, ogv = true, flv = true, wmv = true, m4v = true }
 function Wheel.IsVideo(Path)

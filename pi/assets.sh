@@ -156,6 +156,9 @@ fi
 say "Co-op noteskins"
 # every run: only noteskins that changed are rebuilt; OutFox's own noteskins are read too
 OUTFOX_SKINS=$(ls -d "$HOME"/ProjectOutFox/OutFox-*/Appearance/NoteSkins/pump 2>/dev/null | head -1)
+# OutFox's "default" has 512 px arrows, too much for the Pi's GPU: lighter copies, same look
+[ -z "$OUTFOX_SKINS" ] || "$PY" "$HERE/assets/light_noteskins.py" "$OUTFOX_SKINS" "$NOTESKINS/pump" \
+    || warn "the lighter copies of OutFox's noteskins could not be made; the game may drop frames with them"
 "$PY" "$HERE/assets/coop_noteskins.py" "$NOTESKINS/pump" ${OUTFOX_SKINS:+"$OUTFOX_SKINS"} \
     || warn "the co-op noteskins could not be built; co-op charts show the noteskin's usual colors"
 
@@ -167,6 +170,9 @@ say "Wheel thumbnails"
 if ls -d "$SONGS"/*/ >/dev/null 2>&1; then
     (cd "$THEME" && nice -n 10 "$PY" tools/make_thumbs.py) \
         || warn "the thumbnails could not be made; the wheel shows OutFox's small cached covers"
+    say "Light preview videos (about 80 minutes the first time for 1,500 songs; it can be stopped and resumed)"
+    (cd "$THEME" && nice -n 10 "$PY" tools/make_clips.py) \
+        || warn "the light previews could not be made; the song select plays the originals, which can freeze it for an instant"
 else
     echo "no songs yet: after copying them, run  cd $THEME && python3 tools/make_thumbs.py"
 fi

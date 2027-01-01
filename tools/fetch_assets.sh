@@ -12,18 +12,6 @@ fetch() { # fetch <remote path under Graphics/> <local path under Graphics/>
   echo "ok  Graphics/$2"
 }
 
-# Corner arrows (masked, animated glow) replace the theme's static ones.
-rm -f Graphics/CornerArrows/Shift*.png Graphics/CornerArrows/GlowShift*.png
-for f in "a_mask (doubleres).png" "dessat_red (doubleres).png" "glow_back (stretch) (doubleres).png" \
-         "pattern (stretch) (doubleres).png" "shiftarrow_blue (doubleres).png" "shiftarrow_red (doubleres).png" \
-         "red.lua" "blue.lua"; do
-  fetch "CornerArrows/$f" "CornerArrows/$f"
-done
-
-# Music wheel item frame (328x240 with a label notch) and the center pointer.
-fetch "MusicWheel/tg_wheelitem_music.png" "MusicWheel/tg_wheelitem_music.png"
-fetch "MusicWheel/tg_pointerwheel_music.png" "MusicWheel/tg_pointerwheel_music.png"
-
 # Large difficulty ball.
 fetch "DifficultyDisplay/LargeBall.png" "DifficultyDisplay/LargeBall.png"
 echo "done"

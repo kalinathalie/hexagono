@@ -52,6 +52,7 @@ Test("Wheel: preview strip and screen-size art live beside the thumbnails; only 
     CheckEq(Wheel.ArtPath("/Songs/RISE/Entrance - ICE/", "T"), "/Themes/T/Thumbs/_art/RISE/Entrance - ICE.jpg", "art")
     CheckEq(Wheel.StripPath("", "T"), nil, "no folder, no strip")
     CheckEq(Wheel.ArtPath(nil, "T"), nil, "no folder, no art")
+    CheckEq(Wheel.ClipPath("/Songs/14 - XX/1653 - Adios/", "T"), "/Themes/T/Thumbs/_clips/14 - XX/1653 - Adios.mp4", "light copy of the preview video")
     for _, P in ipairs({ "/Songs/a/b/1_P.mpg", "/Songs/a/b/BGA.MP4", "x.avi", "x.webm" }) do CheckEq(Wheel.IsVideo(P), true, P) end
     for _, P in ipairs({ "/Songs/a/b/1720.png", "x.JPG", "x.jpeg", "", "noextension" }) do CheckEq(Wheel.IsVideo(P), false, P) end
     CheckEq(Wheel.IsVideo(nil), false, "no path")

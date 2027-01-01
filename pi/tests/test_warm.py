@@ -48,6 +48,12 @@ with tempfile.TemporaryDirectory() as d:
     check(w.warm(3800, d, t) == [1300, 2500], "the newest pack is what fits")
     w.WHOLE = 6000
     check(w.warm(1 << 30, d, t) == [1300, 10000], "a small preview is read whole: opening it reads most of it")
+
+    w.CLIP_HEAD = 300
+    put(t, "Thumbs/_clips/17 - NEW/b.mp4", 900)
+    names = [os.path.basename(p) for p in w.previews(d, t)]
+    check(names == ["b.mp4", "a_P.mpg"], "the light copy stands for its preview: %s" % names)
+    check(w.warm(1 << 30, d, t) == [1300, 5300], "only the head of a copy, and the copies are not among the small files")
     check(w.read(os.path.join(d, "missing")) == 0, "a file that is gone is skipped")
     m = os.path.join(d, "meminfo")
     with open(m, "w") as f:

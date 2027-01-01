@@ -10,9 +10,10 @@ Started by outfox-run with idle disk priority: the game's own reads go first. Wh
 read, in order:
   1. OutFox's song and image caches, the theme's thumbnails and graphics (about 400 MB
      for 1,500 songs)
-  2. each song's preview video, newest pack first: what opening it reads, which is the first
-     HEAD and the last TAIL bytes, or nearly all of a file under WHOLE (low bit rates: OutFox
-     reads the first seconds to find out the format). About 1.7 GB for 1,400 videos
+  2. each song's preview video, newest pack first: what opening it reads. That is the first
+     CLIP_HEAD bytes of its light copy (tools/make_clips.py); without one, the first HEAD and
+     the last TAIL bytes of the original, or nearly all of a file under WHOLE (low bit rates:
+     OutFox reads the first seconds to find out the format)
 It stops at half of the free memory, so a smaller Pi just keeps less, and repeats the
 first group every REPEAT seconds while the game runs, so hours of play do not push it out.
 Only one runs at a time.
@@ -29,6 +30,8 @@ THEME = os.path.join(DATA, "Themes", "Infinitesimal")
 LOG = os.path.expanduser("~/.cache/outfox-warm.log")
 LOCK = os.path.expanduser("~/.cache/outfox-warm.lock")
 WHOLE, HEAD, TAIL = 6 << 20, 512 << 10, 64 << 10
+CLIP_HEAD = 384 << 10
+CLIPS = "_clips"           # folder of the light copies, in the theme's Thumbs
 REPEAT = 20 * 60
 CHUNK = 1 << 20
 PREVIEW = ("_p.mpg", "_p.mp4", "_p.avi", "_p.mkv", "_p.webm")
@@ -36,7 +39,7 @@ PREVIEW = ("_p.mpg", "_p.mp4", "_p.avi", "_p.mkv", "_p.webm")
 
 def walk(root):
     for base, dirs, files in os.walk(root, followlinks=True):
-        dirs.sort()
+        dirs[:] = sorted(d for d in dirs if d != CLIPS)
         for f in sorted(files):
             yield os.path.join(base, f)
 
@@ -47,8 +50,8 @@ def small_files(data=DATA, theme=THEME):
         yield from walk(root)
 
 
-def previews(data=DATA):
-    """Preview videos, newest pack first (the packs are numbered in release order)."""
+def previews(data=DATA, theme=THEME):
+    """Preview videos, or their light copies, newest pack first (numbered in release order)."""
     songs = os.path.join(data, "Songs")
     try:
         packs = sorted(os.listdir(songs), reverse=True)
@@ -57,7 +60,9 @@ def previews(data=DATA):
     for pack in packs:
         for p in walk(os.path.join(songs, pack)):
             if p.lower().endswith(PREVIEW):
-                yield p
+                song = os.path.basename(os.path.dirname(p))
+                clip = os.path.join(theme, "Thumbs", CLIPS, pack, song + ".mp4")
+                yield clip if os.path.exists(clip) else p
 
 
 def available(meminfo="/proc/meminfo"):
@@ -90,6 +95,8 @@ def read_preview(path):
         size = os.path.getsize(path)
     except OSError:
         return 0
+    if os.sep + CLIPS + os.sep in path:
+        return read(path, CLIP_HEAD)
     if size <= WHOLE:
         return read(path)
     return read(path, HEAD) + read(path, TAIL, size - TAIL)
@@ -98,7 +105,7 @@ def read_preview(path):
 def warm(budget, data=DATA, theme=THEME, only_small=False):
     """Reads until the budget is spent; returns the bytes of each group."""
     done = [0, 0]
-    groups = [(small_files(data, theme), read)] + ([] if only_small else [(previews(data), read_preview)])
+    groups = [(small_files(data, theme), read)] + ([] if only_small else [(previews(data, theme), read_preview)])
     for i, (paths, reader) in enumerate(groups):
         for p in paths:
             if sum(done) >= budget:

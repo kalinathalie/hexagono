@@ -34,7 +34,10 @@ local ThemeName = THEME:GetCurThemeName()
 local function MediaFor(Song)
     if not Song then return nil end
     local Video = Song:GetPreviewVidPath()
-    if Wheel.IsVideo(Video) and not ImagePreviewOnly and FILEMAN:DoesFileExist(Video) then return "video", Video end
+    if Wheel.IsVideo(Video) and not ImagePreviewOnly and FILEMAN:DoesFileExist(Video) then
+        local Clip = Wheel.ClipPath(Song:GetSongDir(), ThemeName)
+        return "video", Clip and FILEMAN:DoesFileExist(Clip) and Clip or Video
+    end
     local Strip = Wheel.StripPath(Song:GetSongDir(), ThemeName)
     if Strip and FILEMAN:DoesFileExist(Strip) then return "strip", Strip end
     if Song:HasBackground() then return "Background", Song:GetBackgroundPath() end

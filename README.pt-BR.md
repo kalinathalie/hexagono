@@ -32,7 +32,7 @@ Um tema do [Project OutFox](https://projectoutfox.com) que joga como o **Pump It
 3. Copie as músicas para `~/.project-outfox/Songs`, uma pasta por versão (como `17 - PHOENIX 2`), e gere as miniaturas da roda:
 
    ```bash
-   cd ~/.project-outfox/Themes/Infinitesimal && python3 tools/make_thumbs.py
+   cd ~/.project-outfox/Themes/Infinitesimal && python3 tools/make_thumbs.py && python3 tools/make_clips.py
    ```
 
 4. Reinicie com `sudo reboot`: o jogo abre sozinho na tela inicial.
@@ -63,4 +63,4 @@ As artes do Pump It Up, do phyrebird, do XSanity e do scoreboard da LBPIU não e
 
 ## Créditos
 
-Infinitesimal por dj505, SheepyChris e a equipe em `credits.txt`; setas dos cantos e moldura da roda do InfiniteWorlds, de tiny-goat. O Pump It Up e as artes dele são da Andamiro. Licença: GPL-3.0, veja `LICENSE`.
+Infinitesimal por dj505, SheepyChris e a equipe em `credits.txt`; a bola grande de dificuldade do InfiniteWorlds, de tiny-goat. O Pump It Up e as artes dele são da Andamiro. Licença: GPL-3.0, veja `LICENSE`.

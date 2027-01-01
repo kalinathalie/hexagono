@@ -149,22 +149,31 @@ def save(im, out, quality=88):
     im.save(out, "JPEG", quality=quality, optimize=True)
 
 
-def make_strip(folder, out, force):
+def preview(folder):
+    """The file of the song's preview as OutFox finds it: the path as written, from its folder."""
     files = os.listdir(folder)
     tag = tag_value(chart_text(folder, files), "PREVIEWVID").replace("\\", "/")
-    # OutFox looks for the path as written, from the song's folder
-    preview = find_ci(folder, tag, files) if "/" not in tag else None
-    if preview and preview.lower().endswith(VIDEO_EXT):
+    return find_ci(folder, tag, files) if "/" not in tag else None
+
+
+def preview_video(folder):
+    p = preview(folder)
+    return p if p and p.lower().endswith(VIDEO_EXT) else None
+
+
+def make_strip(folder, out, force):
+    if preview_video(folder):
         return "video"
-    if not preview or not preview.lower().endswith(IMAGE_EXT):
+    source = preview(folder)
+    if not source or not source.lower().endswith(IMAGE_EXT):
         banner, bg = sources(folder)
-        preview = bg or banner
-    if not preview:
+        source = bg or banner
+    if not source:
         return "none"
-    if up_to_date(out, [preview], force):
+    if up_to_date(out, [source], force):
         return "kept"
     try:
-        with Image.open(preview) as raw:
+        with Image.open(source) as raw:
             save(ImageOps.fit(ImageOps.exif_transpose(raw).convert("RGB"), STRIP, Image.LANCZOS, centering=(0.5, 0.5)), out)
     except Exception as e:
         print("skip strip", folder, e, file=sys.stderr)

@@ -32,7 +32,7 @@ A [Project OutFox](https://projectoutfox.com) theme that plays like **Pump It Up
 3. Copy your songs to `~/.project-outfox/Songs`, one folder per version (like `17 - PHOENIX 2`), and build the wheel thumbnails:
 
    ```bash
-   cd ~/.project-outfox/Themes/Infinitesimal && python3 tools/make_thumbs.py
+   cd ~/.project-outfox/Themes/Infinitesimal && python3 tools/make_thumbs.py && python3 tools/make_clips.py
    ```
 
 4. Restart with `sudo reboot`: the game opens by itself on the title screen.
@@ -63,4 +63,4 @@ The art of Pump It Up, phyrebird, XSanity and the LBPIU scoreboard is not in thi
 
 ## Credits
 
-Infinitesimal by dj505, SheepyChris and the team in `credits.txt`; corner arrows and wheel frame from InfiniteWorlds by tiny-goat. Pump It Up and its art belong to Andamiro. License: GPL-3.0, see `LICENSE`.
+Infinitesimal by dj505, SheepyChris and the team in `credits.txt`; the big difficulty ball from InfiniteWorlds by tiny-goat. Pump It Up and its art belong to Andamiro. License: GPL-3.0, see `LICENSE`.

@@ -136,7 +136,7 @@ say "Done"
 cat <<EOF
 Next:
   1. Copy the song folders to $DATA/Songs (not part of this kit).
-  2. Build the wheel thumbnails:  cd $THEME && python3 tools/make_thumbs.py
+  2. Build the wheel thumbnails and light previews:  cd $THEME && python3 tools/make_thumbs.py && python3 tools/make_clips.py
   3. Reboot: the game opens at login, in 60 Hz on any screen.
 If your pad is not the reference one, map it again in OutFox (Options, key/joystick mappings).
 EOF
