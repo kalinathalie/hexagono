@@ -4,10 +4,11 @@
 --   For(Category, SubName) -> file name without extension, or nil: most cards have no line.
 --       Category and SubName as in Select.GroupCards
 --   Files() -> the file names, in order
---   DELAY   seconds the wheel must stay on a card: passing by, or holding a blue panel, is silent
+--   DELAY   seconds the wheel must stay on a card: passing by is silent. Nor does it speak while a
+--       blue panel is held, which starts to scroll after half a second
 local Voices = {}
 
-Voices.DELAY = 0.25
+Voices.DELAY = 0.35
 
 local LINES = {
     ["Genre"] = { ["ORIGINAL"] = "Original", ["K-POP"] = "K-Pop", ["WORLD MUSIC"] = "World Music", ["J-MUSIC"] = "J-Music", ["XROSS"] = "Xross" },

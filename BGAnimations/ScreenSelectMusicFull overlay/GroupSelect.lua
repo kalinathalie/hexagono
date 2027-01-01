@@ -150,11 +150,22 @@ local function CardArt(Data)
     return nil, "text"
 end
 
+local BLUE = { "Left", "MenuLeft", "DownLeft", "Right", "MenuRight", "DownRight" }
+local HeldPanels = {}
+local function BlueHeld()
+    for _, pn in ipairs({ PLAYER_1, PLAYER_2 }) do
+        for _, Button in ipairs(BLUE) do if HeldPanels[pn .. Button] then return true end end
+    end
+    return false
+end
+
 local function InputHandler(event)
     -- a repeat of the same panel too soon is dropped and swallowed (Modules/Pad.Gate.lua)
     if not MenuPressAccepted(event) then return true end
     local pn = event.PlayerNumber
     if not pn then return end
+
+    HeldPanels[pn .. tostring(event.GameButton)] = event.type ~= "InputEventType_Release" or nil
 
     -- Don't want to move when releasing the button
     if event.type == "InputEventType_Release" then
@@ -350,6 +361,10 @@ local t = Def.ActorFrame {
     -- The announcer says the card the wheel stops on (Modules/Select.Voices.lua). Any move cuts the
     -- line being said; confirming the group lets it finish. The preview goes down under it.
     (function()
+        local function Line()
+            local Data = CardData(CardCenter)
+            return Voices.For(Data.Category, Data.Name)
+        end
         local Talk = Def.ActorFrame {
             Name="Voices",
             OpenGroupWheelMessageCommand=function(self) self:playcommand("Wait") end,
@@ -360,16 +375,19 @@ local t = Def.ActorFrame {
             WaitCommand=function(self)
                 self:stoptweening()
                 if self.Saying then self:GetChild(self.Saying):stop() self.Saying = nil end
-                self:sleep(Voices.DELAY):queuecommand("Say")
+                -- the music goes down slowly, so it starts before the voice
+                self:sleep(Voices.DELAY - 0.2):queuecommand("Dim"):sleep(0.2):queuecommand("Say")
+            end,
+            DimCommand=function(self)
+                if IsSelectingGroup and not BlueHeld() and Line() then SOUND:DimMusic(0.3, 1.2) end
             end,
             SayCommand=function(self)
                 if not IsSelectingGroup then return end
-                local Data = CardData(CardCenter)
-                local Name = Voices.For(Data.Category, Data.Name)
-                if not Name then return end
-                self.Saying = Name
-                SOUND:DimMusic(0.35, 1)
-                self:GetChild(Name):play()
+                if BlueHeld() then self:sleep(0.05):queuecommand("Say") return end
+                self.Saying = Line()
+                if not self.Saying then return end
+                SOUND:DimMusic(0.3, 1)
+                self:GetChild(self.Saying):play()
             end,
         }
         for _, Name in ipairs(Voices.Files()) do
