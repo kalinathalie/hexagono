@@ -1,7 +1,8 @@
 -- XSCW.State: navigation state of the graphical command window, one per player.
 -- Pure Lua (no engine calls) so it can be unit tested outside OutFox.
 --
--- Categories: list of { Kind = "items" | "noteskin" | "exit",
+-- Categories: list of { Kind = "items" | "noteskin" | "action" | "exit",
+--                       -- action: applied from the categories, without options
 --                       Items = { ... },            -- items/noteskin only
 --                       DefaultItem = function(pn) } -- items/noteskin only
 --
@@ -21,6 +22,7 @@ return function(Categories, pn)
         Level = "cat",
         Cat = 1,
         Item = 1,
+        Opening = false,
     }
 
     function S:CurrentCategory()
@@ -29,6 +31,7 @@ return function(Categories, pn)
 
     function S:CurrentItem()
         local Category = self:CurrentCategory()
+        if Category and Category.Kind == "action" then return Category end
         if self.Level ~= "item" or not Category or not Category.Items then return nil end
         return Category.Items[self.Item]
     end
@@ -37,6 +40,14 @@ return function(Categories, pn)
         self.Open = true
         self.Level = "cat"
         self.Item = 1
+        self.Opening = true
+    end
+
+    -- The press that completes the opening code reaches the window too, and would move it: the
+    -- pad counts only after a panel was let go. Released: the event is a release.
+    function S:Listens(Released)
+        if Released then self.Opening = false end
+        return not self.Opening
     end
 
     function S:CloseWindow()
@@ -66,6 +77,7 @@ return function(Categories, pn)
             self:CloseWindow()
             return "close"
         end
+        if Category.Kind == "action" then return "apply" end
         if self.Level == "cat" then
             self.Level = "item"
             local Default = Category.DefaultItem and Category.DefaultItem(self.Player) or 1

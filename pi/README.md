@@ -62,7 +62,6 @@ The art belongs to Andamiro and to the authors of phyrebird, XSanity and the LBP
 | Folder | Source |
 |---|---|
 | `Graphics/Phoenix/Channels` | channel cards from [phyrebird](https://github.com/rayden-61/phyrebird), scaled to 320 px; Double 1-4 and 26-28, Single 24-26, Half-Double and category cards made by `tools/make_phoenix_cards.py` |
-| `Graphics/Phoenix/CommandWindow` | phyrebird's command window; the sharp category labels made by `tools/make_phoenix_labels.py` |
 | `Graphics/Phoenix` | difficulty balls, MY BEST, READY, cursors and arrows from phyrebird; `RecordGrades` too |
 | `Graphics/Phoenix/Evaluation` | the result screen's grades, plates, table labels (their band recolored green), voices and music from phyrebird; `info.ini` marks it complete |
 | `Graphics/Phoenix/Scoreboard` | the result screen's plates, chart balls (Single and Double 1-29, Co-op x2-x5) and score digits from the [LBPIU scoreboard](https://scoreboard.lbpiu.com.br), and the judgment labels drawn with its font by `assets/lbpiu.py`; without them the screen uses phyrebird's |
@@ -70,7 +69,7 @@ The art belongs to Andamiro and to the authors of phyrebird, XSanity and the LBP
 | `Graphics/Phoenix/Logo` | the Phoenix 2 logo, cut out by `tools/make_phoenix_logo.py` |
 | `Graphics/Phoenix/Title` | the Phoenix 2 title video from YouTube, cut where its attract loop repeats and converted to full-range color, by `assets/title.py` |
 | `Graphics/Phoenix/StageBreak` | the Phoenix 2 "HEY! WHY DON'T YOU JUST GET UP AND DANCE MAN?" animation shown when a player breaks the stage, from YouTube, by `assets/stagebreak.py` |
-| `Graphics/XSanity`, `Graphics/XSCommandWindow` | from XSanity 0.96.0, downloaded from [xsanity.net](https://xsanity.net/downloads.php) (`--xsanity PATH` uses an install or zip you already have; later versions changed the art and ship fewer noteskins) |
+| `Graphics/XSanity` | from XSanity 0.96.0, downloaded from [xsanity.net](https://xsanity.net/downloads.php) (`--xsanity PATH` uses an install or zip you already have; later versions changed the art and ship fewer noteskins) |
 | `~/.project-outfox/NoteSkins/pump/default`, `rhythm`, `co-op` | lighter copies of OutFox's own noteskins, made by `assets/light_noteskins.py`: same look with images at twice their drawn size instead of eight times, so guests play at 60 FPS too. Your own noteskins with those names are left alone |
 | `~/.project-outfox/NoteSkins/pump/<noteskin>-coop`, `-coop1`..`-coop5` | the co-op version of every Pump noteskin, yours and OutFox's own, made by `assets/coop_noteskins.py`: five copies recolored per player (1P red to 5P pink) and the noteskin the theme switches to on co-op charts, with the script in `pi/config/noteskins/coop`; only noteskins that changed are rebuilt, about 5 times the noteskins' size |
 | `~/.project-outfox/NoteSkins/pump` | XSanity's Pump noteskins: the download has 11; the reference Pi has 61, from a personal collection kept in `noteskins-xsanity.zip` that is not published (back it up with the songs; `--noteskins PATH` installs it or any other set); XSanity's `default` skin becomes `xs_default`; explosions that only played during a combo also play on the first note and after a miss |

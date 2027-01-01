@@ -31,12 +31,11 @@ local function FakeDeps(Overrides)
     return D
 end
 
-Test("Six categories in order with their kinds", function()
+Test("Seven categories in order with their kinds", function()
     local C = BuildCategories(FakeDeps())
-    CheckEq(#C, 6, "count")
+    CheckEq(#C, 7, "count"); CheckEq(C[7].Name, "Reset", "7"); CheckEq(C[7].Kind, "action", "Reset kind")
     CheckEq(C[6].Name, "JudgeTiming", "6")
     CheckEq(C[6].Kind, "items", "Judge Timing kind")
-    CheckEq(C[6].Title, nil, "no XSanity title art: drawn as text")
     CheckEq(C[1].Name, "Speed", "1")
     CheckEq(C[2].Name, "AutoVelocity", "2")
     CheckEq(C[3].Name, "Display", "3")
@@ -47,11 +46,6 @@ Test("Six categories in order with their kinds", function()
     CheckEq(C[3].Kind, "items", "Display kind")
     CheckEq(C[4].Kind, "noteskin", "NoteSkin kind")
     CheckEq(C[5].Kind, "items", "Judge kind")
-    CheckEq(C[1].Title, "01_title", "Speed title")
-    CheckEq(C[2].Title, "11_title", "AV title")
-    CheckEq(C[3].Title, "02_title", "Display title")
-    CheckEq(C[4].Title, "03_title", "NoteSkin title")
-    CheckEq(C[5].Title, "06_title", "Judge title")
 end)
 
 Test("Judge items: EJ, NJ, HJ, VJ set the timing mode, one at a time", function()
@@ -74,20 +68,6 @@ Test("Judge items: EJ, NJ, HJ, VJ set the timing mode, one at a time", function(
     CheckEq(D.Judge, "Pump Easy", "EJ -> Pump Easy")
 end)
 
-Test("Judge Value shows the current judge like the AV value", function()
-    local D = FakeDeps()
-    local C = BuildCategories(D)
-    CheckEq(C[2].ValuePrefix, "AV ", "AV keeps its prefix")
-    CheckEq(C[5].ValuePrefix, nil, "judge has none")
-    CheckEq(C[5].Value(P1), "NJ", "NJ")
-    D.Judge = "Pump Very Hard"
-    CheckEq(C[5].Value(P1), "VJ", "VJ")
-    D.Judge = "ITG"
-    CheckEq(C[5].Value(P1), "ITG", "other timing modes by name")
-    D.Judge = nil
-    CheckEq(C[5].Value(P1), "", "unset")
-end)
-
 Test("Judge opens on the current judge, else NJ", function()
     local D = FakeDeps({ Judge = "Pump Very Hard" })
     local Judge = BuildCategories(D)[5]
@@ -96,15 +76,8 @@ Test("Judge opens on the current judge, else NJ", function()
     CheckEq(Judge.DefaultItem(P1), 2, "NJ")
 end)
 
-Test("Judge badges: Phoenix frames, XSanity HJ and VJ, descriptions", function()
+Test("Judge descriptions", function()
     local Judge = BuildCategories(FakeDeps())[5]
-    CheckEq(Judge.PhoenixTitle, 5, "JUDGE label")
-    local Phoenix = { EJ = 61, NJ = 62, HJ = 63, VJ = 64 }
-    for _, Item in ipairs(Judge.Items) do CheckEq(Item.PhoenixFrame, Phoenix[Item.Label], "phoenix " .. Item.Label) end
-    CheckEq(Judge.Items[1].Sheet, nil, "EJ text badge")
-    CheckEq(Judge.Items[2].Sheet, nil, "NJ text badge")
-    CheckEq(Judge.Items[3].Sheet, "Icons07 15x1", "HJ sheet"); CheckEq(Judge.Items[3].Frame, 0, "HJ frame")
-    CheckEq(Judge.Items[4].Sheet, "Icons07 15x1", "VJ sheet"); CheckEq(Judge.Items[4].Frame, 2, "VJ frame")
     CheckEq(Judge.Description, "Judge_Desc", "category")
     CheckEq(Judge.Items[3].Description, "Judge_HJ", "HJ item")
 end)
@@ -114,16 +87,6 @@ Test("Display items: 8 badges from the Icons03 sheet", function()
     local Labels = {}
     for i, Item in ipairs(Display.Items) do Labels[i] = Item.Label end
     CheckEq(table.concat(Labels, ","), "V,AP,NS,FD,MI,BGA OFF,BGA DARK,BGA PARTIAL", "labels")
-    CheckEq(Display.Items[1].Sheet, "Icons03 6x3", "sheet")
-    CheckEq(Display.Items[1].Frame, 0, "V frame")
-    CheckEq(Display.Items[4].Frame, 3, "FD frame")
-    CheckEq(Display.Items[5].Frame, 6, "MI frame")
-    CheckEq(Display.Items[6].Frame, 7, "BGA OFF frame")
-    CheckEq(Display.Items[6].InactiveFrame, 8, "BGA OFF inactive frame")
-    CheckEq(Display.Items[7].Frame, 9, "BGA DARK frame")
-    CheckEq(Display.Items[7].InactiveFrame, 10, "BGA DARK inactive frame")
-    CheckEq(Display.Items[8].Frame, 11, "BGA PARTIAL frame")
-    CheckEq(Display.Items[8].InactiveFrame, 12, "BGA PARTIAL inactive frame")
 end)
 
 Test("Display appearance badges toggle their mods", function()
@@ -168,9 +131,6 @@ Test("Speed items: 13 badges from the Icons02 sheet", function()
     local C = BuildCategories(FakeDeps())
     local Speed = C[1]
     CheckEq(#Speed.Items, 13, "count")
-    CheckEq(Speed.Items[1].Frame, 0, "1x frame")
-    CheckEq(Speed.Items[13].Frame, 12, "DC frame")
-    CheckEq(Speed.Items[1].Sheet, "Icons02 13x1", "sheet")
     CheckEq(Speed.Items[2].Label, "2x", "label")
 end)
 
@@ -232,8 +192,6 @@ Test("AutoVelocity steps clamp between 100 and 999", function()
     CheckEq(#AV.Items, 8, "6 steps + Auto + Constant")
     CheckEq(AV.Items[1].Label, "+100", "label 1")
     CheckEq(AV.Items[6].Label, "-100", "label 6")
-    CheckEq(AV.Items[6].Frame, 5, "frame 6")
-    CheckEq(AV.Items[1].Sheet, "Icons11 6x1", "sheet")
     AV.Items[1].Apply(P1)
     CheckEq(D.AV[P1], 999, "clamp high")
     D.AV[P1] = 150
@@ -255,7 +213,6 @@ Test("AutoVelocity type badges: Auto and Constant only", function()
     local AV = BuildCategories(D)[2]
     CheckEq(AV.Items[7].Label, "Auto", "7")
     CheckEq(AV.Items[8].Label, "Constant", "8")
-    CheckEq(AV.Items[7].Sheet, nil, "generic badge")
     CheckEq(AV.Items[7].IsActive(P1), true, "Auto active")
     CheckEq(AV.Items[8].IsActive(P1), false, "Constant inactive")
     AV.Items[8].Apply(P1)
@@ -290,7 +247,6 @@ Test("NoteSkin items follow NoteSkinNames and apply the skin", function()
     CheckEq(#NS.Items, 3, "count")
     CheckEq(NS.Items[1].Label, "default", "1")
     CheckEq(NS.Items[3].Label, "Infinity", "3")
-    CheckEq(NS.Items[3].Sheet, nil, "no sheet")
     NS.Items[3].Apply(P1)
     CheckEq(D.Skin[P1], "Infinity", "applied")
     CheckEq(NS.Items[3].IsActive(P1), true, "active")
@@ -320,22 +276,22 @@ Test("Judge Timing steps move the player's offset in ms, between -100 and +100",
     local JT = BuildCategories(D)[6]
     local Labels = {}
     for i, Item in ipairs(JT.Items) do Labels[i] = Item.Label end
-    CheckEq(table.concat(Labels, ","), "+10,+1,-1,-10,RESET", "labels")
-    JT.Items[1].Apply(P1)
+    CheckEq(table.concat(Labels, ","), "-10,-1,0,+1,+10", "labels, as in Phoenix 2")
+    JT.Items[5].Apply(P1)
     CheckEq(D.Prefs[P1].JudgeOffset, 10, "+10 from unset")
-    JT.Items[3].Apply(P1)
+    JT.Items[2].Apply(P1)
     CheckEq(D.Prefs[P1].JudgeOffset, 9, "-1")
     D.Prefs[P1].JudgeOffset = "95"
-    JT.Items[1].Apply(P1)
+    JT.Items[5].Apply(P1)
     CheckEq(D.Prefs[P1].JudgeOffset, 100, "clamp high, string value from the prefs file")
     D.Prefs[P1].JudgeOffset = -95
-    JT.Items[4].Apply(P1)
+    JT.Items[1].Apply(P1)
     CheckEq(D.Prefs[P1].JudgeOffset, -100, "clamp low")
     CheckEq(JT.Items[1].IsActive(P1), false, "steps are never active")
-    CheckEq(JT.Items[5].IsActive(P1), false, "RESET inactive away from 0")
-    JT.Items[5].Apply(P1)
-    CheckEq(D.Prefs[P1].JudgeOffset, 0, "RESET -> 0")
-    CheckEq(JT.Items[5].IsActive(P1), true, "RESET active at 0")
+    CheckEq(JT.Items[3].IsActive(P1), false, "0 inactive away from 0")
+    JT.Items[3].Apply(P1)
+    CheckEq(D.Prefs[P1].JudgeOffset, 0, "0")
+    CheckEq(JT.Items[3].IsActive(P1), true, "0 active at 0")
 end)
 
 Test("Judge Timing Value shows the offset in ms", function()
@@ -346,47 +302,39 @@ Test("Judge Timing Value shows the offset in ms", function()
     CheckEq(JT.Value(P1), "+12 ms", "later")
     D.Prefs[P1].JudgeOffset = "-5"
     CheckEq(JT.Value(P1), "-5 ms", "earlier")
-    CheckEq(JT.ValuePrefix, nil, "no prefix")
-    CheckEq(JT.DefaultItem(P1), 1, "opens on +10")
+    CheckEq(JT.Caption, "JudgeTiming_Caption", "caption"); CheckEq(JT.DefaultItem(P1), 3, "opens on 0")
 end)
 
 Test("Judge Timing badges: AV step art for the steps, RESET as text", function()
     local JT = BuildCategories(FakeDeps())[6]
-    CheckEq(JT.PhoenixTitle, 9, "JUDGE TIMING label (tenth frame of the redrawn sheet)")
-    local Phoenix = { ["+10"] = 111, ["+1"] = 112, ["-1"] = 113, ["-10"] = 114 }
-    for _, Item in ipairs(JT.Items) do CheckEq(Item.PhoenixFrame, Phoenix[Item.Label], "phoenix " .. Item.Label) end
-    for i, Frame in ipairs({ 1, 2, 3, 4 }) do
-        CheckEq(JT.Items[i].Sheet, "Icons11 6x1", "xsanity sheet " .. i); CheckEq(JT.Items[i].Frame, Frame, "xsanity frame " .. i)
-    end
-    CheckEq(JT.Items[5].Sheet, nil, "RESET text badge")
     CheckEq(JT.Description, "JudgeTiming_Desc", "category description")
-    CheckEq(JT.Items[1].Description, "JudgeTiming_Step", "step description")
-    CheckEq(JT.Items[5].Description, "JudgeTiming_Reset", "reset description")
+    CheckEq(JT.Items[1].Description, "JudgeTiming_Earlier", "step back description")
+    CheckEq(JT.Items[5].Description, "JudgeTiming_Later", "step forward"); CheckEq(JT.Items[3].Description, "JudgeTiming_Reset", "0")
 end)
 
--- Phoenix skin (phyrebird OptionList art): category labels from "MenuIcons 1x9",
--- badges from "icons 11x11"; nil means no Phoenix badge (drawn as a text badge)
-Test("Phoenix title frames: SPEED, AUTO VELOCITY, DISPLAY, NOTE SKIN", function()
-    local C = BuildCategories(FakeDeps())
-    CheckEq(C[1].PhoenixTitle, 0, "speed"); CheckEq(C[2].PhoenixTitle, 8, "auto velocity")
-    CheckEq(C[3].PhoenixTitle, 1, "display"); CheckEq(C[4].PhoenixTitle, 2, "noteskin")
+Test("Speed opens on the speed in use", function()
+    local D = FakeDeps(); local Speed = BuildCategories(D)[1]
+    CheckEq(Speed.Items[Speed.DefaultItem(P1)].Label, "2x", "2x"); D.AV[P1] = 225; CheckEq(Speed.Items[Speed.DefaultItem(P1)].Label, "2x", "the badge below 2.25x")
+    D.AV[P1] = 999; CheckEq(Speed.Items[Speed.DefaultItem(P1)].Label, "6x", "the last one"); D.AVType[P1] = "Auto"; CheckEq(Speed.Items[Speed.DefaultItem(P1)].Label, "AV", "auto velocity")
+    D.AVType[P1] = "Constant"; CheckEq(Speed.DefaultItem(P1), 1, "constant has no badge here")
 end)
 
-Test("Phoenix badge frames for Speed items", function()
+Test("Steps are actions, the rest can be on or off", function()
     local C = BuildCategories(FakeDeps())
-    local Want = { ["1x"] = 0, ["2x"] = 1, ["3x"] = 2, ["4x"] = 3, ["5x"] = 4, ["6x"] = 5, ["+0.25"] = 87, ["+0.5"] = 6,
-        EW = 7, RV = 8, AV = 116, AC = 10, DC = 11 }
-    for _, Item in ipairs(C[1].Items) do CheckEq(Item.PhoenixFrame, Want[Item.Label], "speed " .. Item.Label) end
+    for _, Name in ipairs({ "+0.25", "+0.5", "+100", "-1", "+10", "-10" }) do
+        local Found = false
+        for _, Category in ipairs(C) do for _, Item in ipairs(Category.Items or {}) do if Item.Label == Name then Found = true; Check(Item.Action == true, Name) end end end
+        Check(Found, Name .. " exists")
+    end
+    for _, Item in ipairs(C[3].Items) do CheckEq(Item.Action, nil, Item.Label) end
+    CheckEq(C[1].Items[2].Action, nil, "2x")
 end)
 
-Test("Phoenix badge frames for Auto Velocity steps; Auto and Constant have none", function()
-    local C = BuildCategories(FakeDeps())
-    local Want = { ["+100"] = 110, ["+10"] = 111, ["+1"] = 112, ["-1"] = 113, ["-10"] = 114, ["-100"] = 115 }
-    for _, Item in ipairs(C[2].Items) do CheckEq(Item.PhoenixFrame, Want[Item.Label], "av " .. tostring(Item.Label)) end
-end)
-
-Test("Phoenix badge frames for Display items; MI and BGA PARTIAL have none", function()
-    local C = BuildCategories(FakeDeps())
-    local Want = { V = 12, AP = 13, NS = 14, FD = 15, ["BGA OFF"] = 18, ["BGA DARK"] = 117 }
-    for _, Item in ipairs(C[3].Items) do CheckEq(Item.PhoenixFrame, Want[Item.Label], "display " .. Item.Label) end
+Test("Reset puts everything of the window back", function()
+    local D = FakeDeps(); D.AV[P1] = 750; D.AVType[P1] = "Auto"; D.Skin[P1] = "nx2"; D.Judge = "Pump Hard"; D.Prefs[P1] = { ScreenFilter = 1, JudgeOffset = 12 }
+    for _, Name in ipairs({ "expand", "randomspeed", "boost", "brake", "hidden", "sudden", "stealth", "dark", "mini" }) do D.Mods[P1][Name] = true end
+    local Reset = BuildCategories(D)[7]; Reset.Apply(P1)
+    CheckEq(D.AV[P1], 200, "2x"); CheckEq(D.AVType[P1], false, "multiplier"); CheckEq(D.Skin[P1], "default", "noteskin"); CheckEq(D.Judge, "Pump Normal", "judge")
+    CheckEq(D.Prefs[P1].ScreenFilter, 0, "background"); CheckEq(D.Prefs[P1].JudgeOffset, 0, "timing")
+    for Name, On in pairs(D.Mods[P1]) do CheckEq(On, false, Name) end
 end)

@@ -23,7 +23,7 @@ Tudo o que é preciso para transformar um Raspberry Pi 5 na máquina de referên
 4. Copie as pastas de músicas para `~/.project-outfox/Songs`, uma pasta por versão, com nomes como `17 - PHOENIX 2` (veja [Músicas](#músicas)), e gere as miniaturas da roda:
 
    ```bash
-   cd ~/.project-outfox/Themes/Infinitesimal && python3 tools/make_thumbs.py
+   cd ~/.project-outfox/Themes/Infinitesimal && python3 tools/make_thumbs.py && python3 tools/make_clips.py
    ```
 
 5. Opcional, mais noteskins: o download do XSanity traz 11 noteskins de Pump e o OutFox tem 6 próprias. O Pi de referência tem 61, de uma coleção pessoal guardada no `noteskins-xsanity.zip`, que não é publicada (as noteskins são arte da Andamiro). Qualquer conjunto de noteskins de Pump se instala do mesmo jeito, a partir de uma pasta ou zip com uma pasta `pump` dentro, e recebe as mesmas correções das do XSanity:
@@ -61,7 +61,6 @@ As artes pertencem à Andamiro e aos autores do phyrebird, do XSanity e do score
 | Pasta | Origem |
 |---|---|
 | `Graphics/Phoenix/Channels` | cartões de canal do [phyrebird](https://github.com/rayden-61/phyrebird), reduzidos para 320 px; Double 1-4 e 26-28, Single 24-26, Half-Double e cartões de categoria feitos pelo `tools/make_phoenix_cards.py` |
-| `Graphics/Phoenix/CommandWindow` | a command window do phyrebird; os nomes nítidos das categorias feitos pelo `tools/make_phoenix_labels.py` |
 | `Graphics/Phoenix` | bolas de dificuldade, MY BEST, READY, cursores e setas do phyrebird; `RecordGrades` também |
 | `Graphics/Phoenix/Evaluation` | notas, placas, rótulos da tabela (com a faixa recolorida de verde), vozes e música de resultado do phyrebird; `info.ini` marca a pasta como completa |
 | `Graphics/Phoenix/Scoreboard` | as placas, as bolinhas dos charts (Single e Double 1-29, Co-op x2-x5) e os dígitos do score da tela de resultado, do [scoreboard da LBPIU](https://scoreboard.lbpiu.com.br), e os nomes dos julgamentos desenhados com a fonte dele pelo `assets/lbpiu.py`; sem eles, a tela usa os do phyrebird |
@@ -69,11 +68,12 @@ As artes pertencem à Andamiro e aos autores do phyrebird, do XSanity e do score
 | `Graphics/Phoenix/Logo` | o logo do Phoenix 2, recortado pelo `tools/make_phoenix_logo.py` |
 | `Graphics/Phoenix/Title` | o vídeo de abertura do Phoenix 2 no YouTube, cortado onde o loop de espera se repete e convertido para a faixa completa de cor, pelo `assets/title.py` |
 | `Graphics/Phoenix/StageBreak` | a animação "HEY! WHY DON'T YOU JUST GET UP AND DANCE MAN?" do Phoenix 2, mostrada quando um jogador estoura, do YouTube, pelo `assets/stagebreak.py` |
-| `Graphics/XSanity`, `Graphics/XSCommandWindow` | do XSanity 0.96.0, baixado de [xsanity.net](https://xsanity.net/downloads.php) (`--xsanity CAMINHO` usa uma instalação ou zip que você já tem; versões mais novas mudaram as artes e trazem menos noteskins) |
+| `Graphics/XSanity` | do XSanity 0.96.0, baixado de [xsanity.net](https://xsanity.net/downloads.php) (`--xsanity CAMINHO` usa uma instalação ou zip que você já tem; versões mais novas mudaram as artes e trazem menos noteskins) |
 | `~/.project-outfox/NoteSkins/pump/<noteskin>-coop`, `-coop1`..`-coop5` | a versão co-op de cada noteskin Pump, as suas e as do próprio OutFox, feita pelo `assets/coop_noteskins.py`: cinco cópias recoloridas por jogador (1P vermelho a 5P rosa) e a noteskin para a qual o tema troca nos charts co-op, com o script de `pi/config/noteskins/coop`; só as noteskins que mudaram são refeitas; ocupa cerca de 5 vezes o tamanho das noteskins |
+| `~/.project-outfox/NoteSkins/pump/default`, `rhythm`, `co-op` | cópias mais leves das noteskins do próprio OutFox, feitas pelo `assets/light_noteskins.py`: a mesma cara, com imagens de duas vezes o tamanho desenhado em vez de oito, para o visitante também jogar a 60 FPS. As suas noteskins com esses nomes não são tocadas |
 | `~/.project-outfox/NoteSkins/pump` | as noteskins Pump do XSanity: o download traz 11; o Pi de referência tem 61, de uma coleção pessoal guardada no `noteskins-xsanity.zip`, que não é publicada (guarde-a junto com as músicas; `--noteskins CAMINHO` instala esse ou qualquer outro conjunto); o skin `default` do XSanity vira `xs_default`; explosões que só apareciam durante um combo aparecem também na primeira nota e depois de um erro |
 | `Graphics/Phoenix/Avatars` | os 165 ícones de jogador do Phoenix, do piugame.com (`PIU 001.png` ..), oferecidos em EDIT PHOTO na seleção de perfil, pelo `assets/avatars.py` |
-| `Thumbs` | feitas a partir dos banners e fundos das músicas pelo `tools/make_thumbs.py`, quando as músicas já estão instaladas |
+| `Thumbs` | feitas a partir das suas músicas quando elas já estão instaladas: pelo `tools/make_thumbs.py`, as capas da roda, a faixa das músicas sem vídeo de prévia (`_strips`) e cópias dos fundos no tamanho da tela (`_art`); pelo `tools/make_clips.py`, cópias leves dos vídeos de prévia (`_clips`, cerca de 1 MB cada), que abrem na hora; pelo `tools/make_voices.py`, o nome da versão dito pelo locutor, nos pacotes que trazem um (`info/sound.*`), sem silêncio e no mesmo volume (`_voices`). Rode de novo depois de colocar músicas |
 
 Opções: `--no-video`, `--no-xsanity`, `--xsanity CAMINHO`, `--noteskins CAMINHO`, `--font TTF`. Se um download falha, o script continua e lista o que ficou faltando; o tema usa os próprios gráficos ou texto no lugar do que estiver ausente.
 

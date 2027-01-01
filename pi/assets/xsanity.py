@@ -5,7 +5,6 @@ and installs XSanity's Pump noteskins in OutFox:
 
   Graphics/XSanity/          level cards (ChanGraph), difficulty balls, grade labels,
                              title band, hearts, wheel frames
-  Graphics/XSCommandWindow/  XSanity's command window (used when the Phoenix one is missing)
   NOTESKINS/pump/            the noteskins; XSanity's "default" becomes "xs_default" so it
                              does not hide OutFox's own default skin
 
@@ -40,7 +39,6 @@ GRAPHICS = {   # file in Graphics/XSanity: path inside the XSanity theme
     "SM-MINSONGBORDER.png": "Graphics/SM-MINSONGBORDER.png",
     "SM-BEATSONGBORDER.png": "Graphics/SM-BEATSONGBORDER.png",
 }
-COMMAND_WINDOW_SKIP_DIRS = {"previewhelp", "previewResume", "timing"}
 TEXT_EXT = (".lua", ".ini", ".txt", ".xml")
 
 
@@ -73,18 +71,7 @@ def art(xs, theme, missing):
             cards += 1
     for name, rel in GRAPHICS.items():
         copy(os.path.join(src_theme, rel), os.path.join(out, name), missing)
-    cw_src = os.path.join(src_theme, "Graphics", "CommandWindow")
-    cw_out = os.path.join(theme, "Graphics", "XSCommandWindow")
-    files = 0
-    for d, dirs, fs in os.walk(cw_src):
-        dirs[:] = [x for x in dirs if x not in COMMAND_WINDOW_SKIP_DIRS]
-        for f in fs:
-            if f.lower().startswith("resp_"):
-                continue
-            rel = os.path.relpath(os.path.join(d, f), cw_src)
-            copy(os.path.join(d, f), os.path.join(cw_out, rel), missing)
-            files += 1
-    print("XSanity art: %d level cards, %d graphics, %d command window files" % (cards, len(GRAPHICS), files))
+    print("XSanity art: %d level cards, %d graphics" % (cards, len(GRAPHICS)))
 
 
 BRIGHT_LINE = re.compile(r"(?m)^([ \t]*)(BrightCommand[ \t]*=)")

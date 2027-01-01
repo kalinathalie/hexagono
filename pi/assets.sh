@@ -12,7 +12,7 @@
 #   Graphics/Phoenix/Scoreboard  the result screen's plates, chart balls, score digits
 #                      and judgment labels from the LBPIU scoreboard
 #                      (scoreboard.lbpiu.com.br, pi/assets/lbpiu.py)
-#   Graphics/XSanity, Graphics/XSCommandWindow and XSanity's Pump noteskins, from
+#   Graphics/XSanity and XSanity's Pump noteskins, from
 #                      XSanity 0.96.0 on xsanity.net (or an install or zip you already
 #                      have: --xsanity PATH); 0.97 changed the art
 #                      The XSanity download has 11 noteskins; --noteskins PATH installs a
@@ -64,7 +64,7 @@ fi
 PY="$VENV/bin/python"
 
 say "Phoenix art from phyrebird"
-if [ -f "$PX/Channels/BLANK_RED.png" ] && [ -f "$PX/CommandWindow/icons 11x11.png" ] && [ -d "$PX/RecordGrades" ] && [ -f "$PX/Evaluation/info.ini" ]; then
+if [ -f "$PX/Channels/BLANK_RED.png" ] && [ -d "$PX/RecordGrades" ] && [ -f "$PX/Evaluation/info.ini" ]; then
     echo "already there"
 else
     "$PY" "$HERE/assets/phyrebird.py" "$THEME" \
@@ -88,8 +88,6 @@ else
     "$PY" "$THEME/tools/make_phoenix_cards.py" --channels "$PX/Channels" --font "$FONT" \
         || warn "the extra cards could not be made; those groups show XSanity's cards or text"
 fi
-[ -f "$PX/CommandWindow/labels 1x10.png" ] || "$PY" "$THEME/tools/make_phoenix_labels.py" \
-    || warn "the command window labels could not be redrawn; it uses the small ones"
 
 say "Phoenix 2 logo"
 [ -f "$PX/Logo/PhoenixLogo.png" ] && echo "already there" || "$PY" "$THEME/tools/make_phoenix_logo.py" \

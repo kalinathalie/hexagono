@@ -58,7 +58,7 @@ The art of Pump It Up, phyrebird, XSanity and the LBPIU scoreboard is not in thi
 |---|---|---|
 | Title screen | ↖ ↗ ↙ ↘ ↖ ↗ ↙ ↘ | Operator options: pad mapping, theme options, CPU AutoPlay |
 | Profile select | ↙ ↘ ↙ ↘ ↙ ↘ | Edit the profile's name or photo |
-| Song select | ↙ ↘ ↙ ↘ ↙ ↘ | Command window: speed, Auto Velocity, display, noteskin, judge (works while choosing the difficulty too) |
+| Song select | ↙ ↘ ↙ ↘ ↙ ↘ | Command window: speed, Auto Velocity, display, noteskin, judge, judge timing and reset (works while choosing the difficulty too) |
 | Basic Mode song select | ↙ ↖ ● ↗ ↘ ↗ ● ↖ ↙ | Switch to the full song select |
 
 ## Credits

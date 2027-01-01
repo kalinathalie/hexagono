@@ -71,5 +71,10 @@ end)
 
 Test("Gameplay.Coop.Choosable: OutFox's debug noteskin, which writes the names of its parts, is not offered", function()
     local C = LoadModule("Gameplay.Coop.lua")
-    CheckEq(table.concat(C.Choosable({ "crystal4k", "DebugElements", "debugelements", "default", "default-coop" }), ","), "crystal4k,default", "list")
+    CheckEq(table.concat(C.Choosable({ "crystal", "DebugElements", "debugelements", "default", "default-coop" }), ","), "crystal,default", "list")
+end)
+
+Test("Gameplay.Coop.Choosable: crystal4k is crystal with 4096 pixel images: it froze the list for 0.7 s", function()
+    local C = LoadModule("Gameplay.Coop.lua")
+    CheckEq(table.concat(C.Choosable({ "crystal", "crystal4k", "Crystal4K", "default" }), ","), "crystal,default", "list")
 end)

@@ -8,7 +8,6 @@ Graphics/Phoenix:
                    plus ZONE_DOUBLE.png and BLANK_RED.png (the text-free card, a layer
                    of "Fundo Canal Level Channels.psd"), the inputs of
                    tools/make_phoenix_cards.py
-  CommandWindow/   the OptionList art of the command window
   *.png            difficulty balls, MY BEST, READY, cursors, hexagons and arrows
   RecordGrades/    the grade icons
   Evaluation/      the result screen's art and sounds, the blue band of the table labels
@@ -33,8 +32,6 @@ TREE = "https://api.github.com/repos/rayden-61/phyrebird/git/trees/main?recursiv
 RAW = "https://raw.githubusercontent.com/rayden-61/phyrebird/main/"
 BASE = "Themes/Fiesta 2/Graphics/"
 CARD_W = 320
-COMMAND_WINDOW = ["bg.png", "frame.png", "blue.png", "black.png", "arrows_big.png", "arrows_sm.png",
-                  "MenuIcons 1x9.png", "MenuIcons 4x3.png", "icons 11x11.png", "glow_1.png", "glow_2.png"]
 SELECT_MUSIC = ["fullbar balls 7x1.png", "blackball.png", "Difficulty_BigBalls 4x2.png",
                 "Difficulty_BigBalls_Titles 4x2.png", "Difficulty_BigBalls glow sidetoside.png",
                 "my_best_P1.png", "my_best_P2.png", "my_best_glow_P1.png", "my_best_glow_P2.png",
@@ -192,8 +189,6 @@ def main():
     blank_card(os.path.join(channels, "BLANK_RED.png"))
     print("channel cards:", cards)
 
-    for f in COMMAND_WINDOW:
-        save_raw(BASE + "OptionList/" + f, os.path.join(px, "CommandWindow", f))
     for f in SELECT_MUSIC:
         save_raw(BASE + "ScreenSelectMusic/" + f, os.path.join(px, f))
     for f in ARROWS:
@@ -201,7 +196,7 @@ def main():
     grades = [p for p in tree if p.startswith(BASE + "RecordGrades/") and p.lower().endswith(".png")]
     for path in grades:
         save_raw(path, os.path.join(px, "RecordGrades", os.path.basename(path)))
-    print("command window:", len(COMMAND_WINDOW), "select music:", len(SELECT_MUSIC) + len(ARROWS), "grades:", len(grades))
+    print("select music:", len(SELECT_MUSIC) + len(ARROWS), "grades:", len(grades))
 
     evaluation = evaluation_files(tree)
     bgm = None

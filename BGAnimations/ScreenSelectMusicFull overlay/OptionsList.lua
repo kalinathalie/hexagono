@@ -1,9 +1,5 @@
--- Same rule as CommandWindow.lua: is the graphical command window drawn (local art present)?
-local function HasArt(Name) return LoadModule("Select.Art.lua")(Name) ~= nil end
-local GraphicalWindow = (HasArt("Phoenix/CommandWindow/bg") and HasArt("Phoenix/CommandWindow/MenuIcons 1x9")
-    and HasArt("Phoenix/CommandWindow/icons 11x11") and HasArt("Phoenix/CommandWindow/frame"))
-    or HasArt("XSCommandWindow/bg/bg_1")
-
+-- The engine's own options list: only for the Select button, the pad code opens the command
+-- window (CommandWindow.lua)
 local IsMenuOpen = { PlayerNumber_P1 = false, PlayerNumber_P2 = false}
 local CurrentMenu = { PlayerNumber_P1 = nil, PlayerNumber_P2 = nil }
 local OptionsListActors = {}
@@ -249,7 +245,7 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
 
                 -- The pad code opens the graphical command window when its art is
                 -- present; the engine list stays reachable through the Select button.
-                local Code = params.Name == "OpenOpListButton" or (params.Name == "OpenOpList" and not GraphicalWindow)
+                local Code = params.Name == "OpenOpListButton"
                 if Code and not IsMenuOpen[pn] then
                     self:Open()
                     MESSAGEMAN:Broadcast("OptionsListPlaySound")
