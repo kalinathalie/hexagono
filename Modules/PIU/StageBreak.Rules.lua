@@ -9,6 +9,8 @@
 --       every player who joined is marked broken (marks[pn]); this ends the song, plays
 --       the "HEY! WHY DON'T YOU JUST GET UP AND DANCE MAN?" animation and skips the score
 --       screen. A song that only ended with an empty life bar does neither.
+--   Silence(screen)                                 the song's music goes quiet: the engine
+--       ends the play but lets the music run until the screen is gone
 local R = {}
 
 R.MISSES = 40
@@ -26,6 +28,11 @@ function R.AllBroke(Players, Marks)
         if not Marks[pn] then return false end
     end
     return true
+end
+
+function R.Silence(Screen)
+    local Sound = Screen.GetSound and Screen:GetSound()
+    if Sound then Sound:volume(0) end
 end
 
 return R

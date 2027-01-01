@@ -32,3 +32,13 @@ Test("StageBreak.AllBroke: every player who joined broke", function()
     CheckEq(R.AllBroke({}, { P1 = true }), false, "nobody joined")
     CheckEq(R.AllBroke({ "P1" }, nil), false, "no marks yet")
 end)
+
+Test("StageBreak.Silence: the song's music goes quiet, the animation has its own sound", function()
+    local Volume = 1
+    local Sound = { volume = function(_, v) Volume = v end }
+    R.Silence({ GetSound = function() return Sound end })
+    CheckEq(Volume, 0, "the music's volume")
+    -- an engine without GetSound, or a song with no music loaded, must not stop the break
+    Check(pcall(R.Silence, {}), "no GetSound")
+    Check(pcall(R.Silence, { GetSound = function() return nil end }), "no sound")
+end)

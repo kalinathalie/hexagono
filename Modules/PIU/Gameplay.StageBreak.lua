@@ -9,8 +9,9 @@
       FailType_Immediate, the life is set to 0 and PIUStageBreak[pn] marks it, so
       the gauge does not refill it. When every player who joined has broken, the
       song ends here with SM_BeginFailed: the engine would not end it by itself
-      once the life bar had already failed the stage. The "failed" transition then
-      plays the stage break animation and the score screen is skipped.
+      once the life bar had already failed the stage. That message does not stop the
+      music, so it is silenced first. The "failed" transition then plays the stage
+      break animation and the score screen is skipped.
     OutFox reads the FailOnMissCombo metric but does not act on it, hence this actor.
 ]]
 local Rules = LoadModule("PIU/StageBreak.Rules.lua")
@@ -45,6 +46,7 @@ return function(pn)
             if Player then Player:SetLife(0) end
             if Rules.AllBroke(GAMESTATE:GetHumanPlayers(), PIUStageBreak) then
                 Trace("StageBreak: everyone broke, ending the song")
+                Rules.Silence(Screen)
                 Screen:PostScreenMessage("SM_BeginFailed", 0)
             end
         end,
