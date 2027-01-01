@@ -115,7 +115,7 @@ local t = Def.ActorFrame {
         -- Populate all of the available icons
         for i = 1, (#PlayerModsArray > IconAmount and IconAmount or #PlayerModsArray) do
             self:GetChild("IconFrame")[i]:GetChild("Icon"):visible(true)
-            self:GetChild("IconFrame")[i]:GetChild("Text"):visible(true):settext(PlayerModsArray[i])
+            self:GetChild("IconFrame")[i]:GetChild("Text"):visible(true):settext(ToUpper(PlayerModsArray[i]))
             IconCount = i + 1
         end
     end,
@@ -155,10 +155,10 @@ for i = 1, IconAmount do
         },
         Def.BitmapText {
             Name="Text",
-            Font="Montserrat semibold 40px",
+            Font="Block",
             InitCommand=function(self)
-                self:y((i > 1 and IconH or 0) + IconH * (i - 1) - 1)
-                :zoom(0.5):vertspacing(-20):shadowlength(1)
+                self:y((i > 1 and IconH or 0) + IconH * (i - 1))
+                :zoom(0.6):vertspacing(-12)
                 :wrapwidthpixels((IconW - 4) / self:GetZoom())
                 :maxwidth((IconW - 4) / self:GetZoom())
                 :maxheight((IconH - 4) / self:GetZoom())

@@ -104,8 +104,9 @@ end
 local function ListCards()
     local t = {
         -- mask above and below the visible rows (cards draw with ztest)
-        Def.Quad { InitCommand=function(self) self:zoomto(320, 300):y(-129.5 - 150):MaskSource() end },
-        Def.Quad { InitCommand=function(self) self:zoomto(320, 300):y(129.5 + 150):MaskSource() end },
+        -- the card's window goes from -127 to 190 on the screen, and this list starts at ListY
+        Def.Quad { InitCommand=function(self) self:zoomto(320, 300):y(-127 - ListY - 150):MaskSource() end },
+        Def.Quad { InitCommand=function(self) self:zoomto(320, 300):y(190 - ListY + 150):MaskSource() end },
         Card("Guest", nil, "Guest"),
     }
     for p = 0, PROFILEMAN:GetNumLocalProfiles() - 1 do
@@ -125,9 +126,8 @@ end
 
 local function LoadCard(cColor)
     return Def.ActorFrame {
-        InitCommand=function(self) self:y(15):diffusealpha(0.75) end,
-        Def.Sprite { Texture=THEME:GetPathG("", "UI/CardBackground"), InitCommand=function(self) self:y(15):zoom(0.75):diffuse(cColor) end },
-        Def.Sprite { Texture=THEME:GetPathG("", "UI/CardFrame"), InitCommand=function(self) self:y(-15):zoom(0.75) end },
+        Def.Quad { InitCommand=function(self) self:y(31):zoomto(CardItemW, 318):diffuse(cColor):diffusealpha(0.72) end },
+        Def.Sprite { Texture=THEME:GetPathG("", "UI/Profile card") },
     }
 end
 

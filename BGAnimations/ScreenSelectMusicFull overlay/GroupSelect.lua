@@ -349,9 +349,9 @@ local t = Def.ActorFrame {
     -- Green title: the current category, or "CATEGORIES" while choosing one
     Def.BitmapText {
         Name="Title",
-        Font="Montserrat extrabold 40px",
+        Font="Block",
         InitCommand=function(self)
-            self:xy(SCREEN_CENTER_X, 118):zoom(1):diffuse(color("#3cff5c")):shadowlength(2):maxwidth(900)
+            self:xy(SCREEN_CENTER_X, 122):zoom(1.5):maxwidth(900 / 1.5):diffuse(color("#4dff3a"))
         end,
         OnCommand=function(self) self:playcommand("Refresh") end,
         RefreshHighlightMessageCommand=function(self) self:playcommand("Refresh") end,

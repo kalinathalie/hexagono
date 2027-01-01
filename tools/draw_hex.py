@@ -50,32 +50,11 @@ def _hsv(h, s, v):
     return int(r * 255), int(g * 255), int(b * 255)
 
 
-def gradient_bg(size=512, inner=(0x13, 0x20, 0x3a), outer=(0x05, 0x07, 0x0d)):
-    img = Image.new("RGBA", (size, size))
-    px = img.load()
-    cx, cy = size / 2, size * 0.3
-    maxd = math.hypot(size, size)
-    for y in range(size):
-        for x in range(size):
-            k = min(1.0, math.hypot(x - cx, y - cy) / (maxd * 0.6))
-            px[x, y] = tuple(int(inner[c] + (outer[c] - inner[c]) * k) for c in range(3)) + (255,)
-    return img
-
-
-def grid(size=64, alpha=10):
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.line([(0, 0), (size - 1, 0)], fill=(255, 255, 255, alpha))
-    d.line([(0, 0), (0, size - 1)], fill=(255, 255, 255, alpha))
-    return img
-
-
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for name, img in [
         ("hex_frame.png", hex_frame()),
         ("hex_mask.png", hex_mask()),
-        ("gradient_bg.png", gradient_bg()),
     ]:
         img.save(os.path.join(OUT, name))
         print("wrote", name, img.size)

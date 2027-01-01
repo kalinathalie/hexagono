@@ -155,9 +155,9 @@ local function Card(pn)
             Avatar(function(self) self:diffusealpha(0.3) end),
             Def.BitmapText {
                 Name="Text",
-                Font="Montserrat extrabold 20px",
+                Font="Block",
                 InitCommand=function(self)
-                    self:xy(Side * TitleU / 2, (Top + Bottom) / 2):zoom(0.85):shadowlength(1)
+                    self:xy(Side * TitleU / 2, (Top + Bottom) / 2):zoom(0.72):maxwidth((TitleU - 30) / 0.72)
                         :diffuseshift():effectcolor1(color("#ffffff")):effectcolor2(color("#7a8ba6")):effectperiod(1.6)
                 end,
             },

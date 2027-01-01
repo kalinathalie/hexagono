@@ -1,4 +1,7 @@
 local BasicMode = getenv("IsBasicMode")
+local Row = LoadModule("Select.ChartRow.lua")
+-- frames of Select/Balls, as in the song select's row
+local BallFrame = { single = 0, double = 1, singlep = 2, doublep = 3, half = 5, coop = 6 }
 
 local ChartLabels = {
     "NEW",
@@ -66,15 +69,12 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
                     local Song = GAMESTATE:GetCurrentSong()
                     local Chart = GAMESTATE:GetCurrentSteps(pn)
                     local ChartType = ToEnumShortString(ToEnumShortString(Chart:GetStepsType()))
-                    local ChartMeter = Chart:GetMeter()
-                    
-                    if ChartMeter == 99 then ChartMeter = "??" end
-
                     local ChartAuthor = Chart:GetAuthorCredit()
                     if ChartAuthor == "" then ChartAuthor = "Unknown" end
 
-                    self:GetChild("Ball"):diffuse(ChartTypeToColor(Chart))
-                    self:GetChild("Meter"):settext(ChartMeter)
+                    local Info = Row.Info(Chart)
+                    self:GetChild("Ball"):setstate(BallFrame[Row.Style(Info).Name] or BallFrame.coop)
+                    self:GetChild("Meter"):settext(Row.LevelText(Info))
                     self:GetChild("Credit"):settext(ChartAuthor)
                     self:GetChild("Difficulty"):settext(BasicMode and BasicChartLabel(Chart) or FullModeChartLabel(Chart))
 
@@ -97,30 +97,28 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
 
             Def.Sprite {
                 Name="Frame",
-                Texture=THEME:GetPathG("", "UI/StepArtist" .. (pn == PLAYER_2 and "R" or "L")),
+                Texture=THEME:GetPathG("", "UI/Step artist"),
+            },
+
+            Def.Sprite {
+                Name="FrameLabel",
+                Texture=THEME:GetPathG("", "UI/Step artist label"),
+                InitCommand=function(self) self:xy(-38 * PlayerDirection, -13) end
             },
 
             Def.Sprite {
                 Name="Ball",
-                Texture=THEME:GetPathG("", "DifficultyDisplay/LargeBall"),
+                Texture=THEME:GetPathG("", "Select/Balls"),
                 InitCommand=function(self)
-                    self:xy(79.25 * PlayerDirection, 0.25):zoom(0.75)
-                end
-            },
-
-            Def.Sprite {
-                Name="BallTrim",
-                Texture=THEME:GetPathG("", "DifficultyDisplay/LargeTrim"),
-                InitCommand=function(self)
-                    self:xy(79.25 * PlayerDirection, 0.25):zoom(0.75)
+                    self:xy(86 * PlayerDirection, 0):zoom(1.25):animate(false)
                 end
             },
 
             Def.BitmapText {
                 Name="Meter",
-                Font="Montserrat numbers 40px",
+                Font="Ball digits",
                 InitCommand=function(self)
-                    self:xy(79.25 * PlayerDirection, 1.25):zoom(0.88)
+                    self:xy(86 * PlayerDirection, 3):zoom(1.3)
                 end
             },
 
@@ -128,7 +126,7 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
                 Name="Label",
                 Texture=THEME:GetPathG("", "DifficultyDisplay/Labels"),
                 InitCommand=function(self)
-                    self:xy(79.25 * PlayerDirection, 23.25):visible(false):animate(false)
+                    self:xy(86 * PlayerDirection, 27):visible(false):animate(false)
                 end
             },
             
@@ -136,7 +134,7 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
                 Font="Montserrat extrabold 20px",
                 Name="Difficulty",
                 InitCommand=function(self)
-                    self:xy(79.25 * PlayerDirection, -21.25):visible(true):zoom(0.7):maxwidth(76):shadowlength(2):skewx(-0.1)
+                    self:xy(86 * PlayerDirection, -22):visible(true):zoom(0.6):maxwidth(76):shadowlength(2):skewx(-0.1)
                 end
             },
 
@@ -144,10 +142,10 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
                 Name="Credit",
                 Font="Montserrat semibold 20px",
                 InitCommand=function(self)
-                    self:xy(-41 * PlayerDirection, 22.5)
+                    self:xy(-38 * PlayerDirection, 9)
                     :vertspacing(-8)
                     :wrapwidthpixels(150)
-                    :maxheight(40)
+                    :maxheight(32)
                     :maxwidth(150)
                 end
             }

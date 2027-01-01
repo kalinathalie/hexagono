@@ -1,4 +1,5 @@
+-- The same top bar and corner arrows as the song select
 return Def.ActorFrame {
-    LoadActor("HudPanels"),
-    LoadActor("CornerArrows")
+    LoadActor("SelectHud"),
+    LoadActor("CornerArrows"),
 }

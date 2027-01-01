@@ -361,8 +361,8 @@ for i = 1, WheelSize do
         },
         Def.BitmapText {
             Name="Counter",
-            Font="Montserrat extrabold 20px",
-            InitCommand=function(self) self:y(ImageH / 2 - BandH / 2):zoom(0.9):diffuse(color("#ffe15a")):shadowlength(1):visible(false) end,
+            Font="Block",
+            InitCommand=function(self) self:y(ImageH / 2 - BandH / 2):zoom(0.62):diffuse(color("#ffe92e")):visible(false) end,
         },
     }
     if PickArt then

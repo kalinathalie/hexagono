@@ -29,16 +29,7 @@ local t = Def.ActorFrame {
     LoadActor("StageCount"),
 
     -- Footer, as on the other screens: FREE PLAY, or the credits in pay mode
-    Def.BitmapText {
-        Font="Montserrat extrabold 20px",
-        InitCommand=function(self) self:xy(SCREEN_CENTER_X, SCREEN_BOTTOM - 12):zoom(0.8):shadowlength(2):queuecommand("Refresh") end,
-        CoinInsertedMessageCommand=function(self) self:queuecommand("Refresh") end,
-        RefreshCommand=function(self)
-            local Free = GAMESTATE:IsEventMode() or GAMESTATE:GetCoinMode() ~= "CoinMode_Pay"
-            self:settext(Free and THEME:GetString("ScreenSelectMusicFull", "FreePlay")
-                or string.format(THEME:GetString("ScreenSelectMusicFull", "Credits"), GAMESTATE:GetCoins()))
-        end,
-    },
+    LoadActor("../CreditLine"),
 }
 
 -- the game's logo in the top right corner, as in the arcade (local art)

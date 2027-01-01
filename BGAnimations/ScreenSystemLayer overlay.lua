@@ -54,7 +54,7 @@ local t = Def.ActorFrame {
 -- The theme's fonts stay loaded for the whole game: each one takes about 0.3 s to load, and
 -- OutFox drops a font when the last screen using it closes, so every screen paid for them again
 for _, Font in ipairs({ "Montserrat extrabold 40px", "Montserrat extrabold 20px", "Montserrat semibold 40px", "Montserrat semibold 20px",
-    "Montserrat normal 20px", "Montserrat numbers 40px", "Timer digits", "PIUx boost sc num 60px", "Combo numbers", "Ball digits" }) do
+    "Montserrat normal 20px", "Montserrat numbers 40px", "Timer digits", "PIUx boost sc num 60px", "Combo numbers", "Ball digits", "Block" }) do
     t[#t+1] = Def.BitmapText { Font=Font, InitCommand=function(self) self:visible(false) end }
 end
 

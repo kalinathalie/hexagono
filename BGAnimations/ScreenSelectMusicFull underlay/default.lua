@@ -40,16 +40,7 @@ t[#t+1] = LoadActor("ChartDisplay")
 t[#t+1] = LoadActor("ChartRow")
 
 -- Footer, as in Phoenix: FREE PLAY, or the credits in pay mode
-t[#t+1] = Def.BitmapText {
-    Font="Montserrat extrabold 20px",
-    InitCommand=function(self) self:xy(SCREEN_CENTER_X, SCREEN_BOTTOM - 12):zoom(0.8):shadowlength(2):queuecommand("Refresh") end,
-    CoinInsertedMessageCommand=function(self) self:queuecommand("Refresh") end,
-    RefreshCommand=function(self)
-        local Free = GAMESTATE:IsEventMode() or GAMESTATE:GetCoinMode() ~= "CoinMode_Pay"
-        self:settext(Free and THEME:GetString("ScreenSelectMusicFull", "FreePlay")
-            or string.format(THEME:GetString("ScreenSelectMusicFull", "Credits"), GAMESTATE:GetCoins()))
-    end,
-}
+t[#t+1] = LoadActor("../CreditLine")
 
 for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
     t[#t+1] = Def.ActorFrame {

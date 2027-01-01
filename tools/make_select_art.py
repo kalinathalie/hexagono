@@ -9,6 +9,12 @@
                                       performance, empty, half-double, co-op (the order of the art it
                                       replaces, "fullbar balls 7x1")
   Fonts/Ball digits 12x1 (doubleres).png, Ball digits.ini   the levels inside the balls
+  Fonts/Block 16x5 (doubleres).png, Block.ini   block capitals, as the arcade's titles
+  Graphics/Background/Menu.jpg        1280x720: the dark green hall behind the other menus
+  Graphics/UI/Profile card (doubleres).png   the frame of the profile list
+  Graphics/UI/ModIcon (doubleres).png        the black badge with a green edge (AV, BGA, noteskin)
+  Graphics/UI/Step artist (doubleres).png, Step artist label (doubleres).png   the plate of the
+                                      song transition
 
 Positions were measured on a Phoenix 2 capture at 1280x720, the theme's own size.
 
@@ -18,7 +24,7 @@ import argparse
 import os
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 import make_gameplay_art as letters   # same folder: the block digits of the combo
 
@@ -158,6 +164,94 @@ def ball_sheet():
     return sheet
 
 
+def smoke(rng, w, h, octaves=(4, 8, 16, 32)):
+    """Soft clouds, 0..1."""
+    total, out = 0.0, np.zeros((h, w))
+    for k, n in enumerate(octaves):
+        g = Image.fromarray((rng.random((n, n * 2)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
+        out += np.asarray(g, float) / 255 / (k + 1)
+        total += 1 / (k + 1)
+    return out / total
+
+
+def menu(seed=8, h=720):
+    """A dark hall lit in green, with the light of the stage on the floor."""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:h, 0:W].astype(np.float64)
+    cloud = smoke(rng, W, h)
+    img = np.zeros((h, W, 3)) + np.array([3, 9, 9.0])
+    beam = np.exp(-(((x - W / 2) / 520) ** 2 + ((y - 250) / 260) ** 2))
+    img = over(img, np.array([0, 120, 74.0]), np.clip(beam * (.25 + .75 * cloud) * .62, 0, 1))
+    floor = np.exp(-(((x - W / 2) / 430) ** 2 + ((y - 650) / 26) ** 2))
+    img = over(img, np.array([40, 255, 120.0]), .55 * floor)
+    rays = np.clip((y - 648) / 30, 0, 1) * np.exp(-((y - 648) / 46) ** 2) * (np.sin((x - W / 2) / (4 + np.maximum(y - 600, 0) / 18)) > .55)
+    img = over(img, np.array([60, 230, 130.0]), .18 * rays * np.exp(-((x - W / 2) / 520) ** 2))
+    for _ in range(90):                                            # sparks
+        sx, sy, r, a = rng.uniform(0, W), rng.uniform(60, h), rng.uniform(.8, 2.2), rng.uniform(.15, .6)
+        x0, x1, y0, y1 = int(max(0, sx - 8)), int(min(W, sx + 9)), int(max(0, sy - 8)), int(min(h, sy + 9))
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        img[y0:y1, x0:x1] = over(img[y0:y1, x0:x1], np.array([150, 255, 180.0]), a * np.exp(-(((xx - sx) ** 2 + (yy - sy) ** 2) / r ** 2)))
+    edge = np.clip(1 - ((x - W / 2) / 900) ** 2 - ((y - 360) / 620) ** 2, .25, 1)[..., None]
+    return Image.fromarray(np.clip(img * edge, 0, 255).astype(np.uint8), "RGB")
+
+
+def text(word, cap, color, gap=.13):
+    """A word in the block letters, slanted, in one color with a dark edge."""
+    m, pad = letters.word_mask(word, cap, gap=gap)
+    return letters.shrink(letters.style(m, pad, cap, [(0, color), (1, tuple(int(c * .78) for c in color))], (255, 255, 255), (4, 18, 8), out_w=.05))
+
+
+def plate(size, box, r, fill, line, width, scale=4, glow=0):
+    """A rounded plate with a colored edge and an optional glow of the same color."""
+    k = scale
+    im = Image.new("RGBA", (size[0] * k, size[1] * k), (0, 0, 0, 0))
+    b = [v * k for v in box]
+    if glow:
+        m = Image.new("L", im.size, 0)
+        ImageDraw.Draw(m).rounded_rectangle(b, r * k, outline=255, width=int(width * k))
+        im.paste(Image.new("RGBA", im.size, line[:3] + (255,)), (0, 0), m.filter(ImageFilter.GaussianBlur(glow * k)).point(lambda v: min(255, int(v * 1.5))))
+    ImageDraw.Draw(im).rounded_rectangle(b, r * k, fill=fill, outline=line, width=int(width * k))
+    return im.resize(size, Image.LANCZOS)
+
+
+EDGE = (62, 230, 96, 255)
+
+
+def profile_card(w=620, h=832):
+    """310 x 416 theme pixels around a 300 x 406 frame: header, then a window of 268 x 318."""
+    im = plate((w, h), (12, 12, w - 13, h - 13), 18, (9, 17, 13, 244), EDGE, 4, glow=5)
+    d = ImageDraw.Draw(im)
+    for y in range(22, 128, 5):                                    # scan lines on the header
+        d.line([(24, y), (w - 25, y)], fill=(30, 70, 44, 120))
+    a, b = text("PROFILE", 32, (70, 255, 110)), text("SELECT", 32, (70, 255, 110))
+    x = (w - a.width - b.width - 6) // 2
+    im.alpha_composite(a, (x, 72 - a.height // 2))
+    im.alpha_composite(b, (x + a.width + 6, 72 - b.height // 2))
+    d.line([(22, 130), (w - 23, 130)], fill=EDGE, width=3)
+    x0, x1, y0, y1 = w // 2 - 268, w // 2 + 268, h // 2 - 254, h // 2 + 381
+    d.rectangle([x0 - 3, y0 - 3, x1 + 2, y1 + 2], outline=(40, 110, 62, 255), width=3)
+    d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=(0, 0, 0, 0))
+    return im
+
+
+def mod_icon():
+    """64 x 64 theme pixels with a badge of 58 x 42, the size of the one it replaces."""
+    return plate((128, 128), (7, 23, 120, 105), 13, (6, 8, 7, 255), EDGE, 3, glow=3)
+
+
+def step_artist(w=512, h=150):
+    """256 x 75 theme pixels: a dark plate; the ball goes at its outer end, the name at the other."""
+    return plate((w, h), (10, 26, w - 11, h - 27), 14, (8, 16, 12, 236), EDGE, 3, glow=4)
+
+
+def step_artist_label():
+    a, b = text("STEP", 16, (90, 255, 126)), text("ARTIST", 16, (90, 255, 126))
+    im = Image.new("RGBA", (a.width + b.width + 4, max(a.height, b.height)), (0, 0, 0, 0))
+    im.alpha_composite(a, (0, 0))
+    im.alpha_composite(b, (a.width + 4, 0))
+    return im
+
+
 CHARS = "0123456789x?"
 DIGITS_INI = """[common]
 Baseline=27
@@ -186,6 +280,66 @@ def ball_digits(cap=44, cell=(56, 64)):
     return sheet
 
 
+# the block font: every capital with its accents, drawn over the plain letter, lowered and shorter
+ACCENTS = {"´": "ÁÉÍÓÚÝ", "`": "ÀÈÌÒÙ", "^": "ÂÊÎÔÛ", "~": "ÃÑÕ", "¨": "ÄËÏÖÜ", "¸": "Ç"}
+BASE = dict(zip("ÁÉÍÓÚÝÀÈÌÒÙÂÊÎÔÛÃÑÕÄËÏÖÜÇ", "AEIOUYAEIOUAEIOUANOAEIOUC"))
+FONT = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-+%/.,:'!()~&#?" + "".join(BASE)
+FONT_INI = """[common]
+Baseline=34
+Top=10
+LineSpacing=40
+DrawExtraPixelsLeft=7
+DrawExtraPixelsRight=7
+AdvanceExtraPixels=0
+
+[main]
+%s
+
+%s
+"""
+
+
+def accent(kind, w):
+    """The accent's polygons, above a letter of the given width (y < 0)."""
+    c = w / 2
+    return {"´": [[(c - .06, -.10), (c + .14, -.36), (c + .42, -.36), (c + .14, -.10)]],
+            "`": [[(c + .06, -.10), (c - .14, -.36), (c - .42, -.36), (c - .14, -.10)]],
+            "^": [[(c - .36, -.10), (c - .12, -.36), (c + .12, -.36), (c + .36, -.10), (c + .10, -.10), (c, -.20), (c - .10, -.10)]],
+            "~": [[(c - .38, -.12), (c - .24, -.34), (c - .02, -.34), (c + .10, -.25), (c + .38, -.36), (c + .24, -.13), (c + .04, -.13), (c - .10, -.22)]],
+            "¨": [letters.rect(c - .34, -.34, c - .08, -.12), letters.rect(c + .08, -.34, c + .34, -.12)],
+            "¸": [[(c - .10, 1.0), (c + .14, 1.0), (c + .14, 1.22), (c - .16, 1.22), (c - .16, 1.12), (c - .02, 1.12)]]}[kind]
+
+
+def block_font(cap=48, cell=(112, 88), columns=16):
+    """White letters of 24 theme pixels with a dark edge; returns the sheet and each width."""
+    k = cap * letters.SS
+    rows = -(-len(FONT) // columns)
+    sheet = Image.new("RGBA", (cell[0] * columns, cell[1] * rows), (0, 0, 0, 0))
+    widths = []
+    for i, c in enumerate(FONT):
+        plain = BASE.get(c, c)
+        if plain in letters.GLYPHS:
+            w, fill, cut = letters.GLYPHS[plain]
+        else:                                                      # digits and "?", slanted with the rest
+            (fill, cut), w = letters.DIGITS[plain], letters.W
+        marks = [p for kind, which in ACCENTS.items() if c in which for p in accent(kind, w)]
+        size = (cell[0] * letters.SS, cell[1] * letters.SS)
+        m = Image.new("L", size, 0)
+        d = ImageDraw.Draw(m)
+        x0, y0 = (size[0] - w * k) / 2, 27 * letters.SS
+        for polys, v in ((fill, 255), (cut, 0), (marks, 255)):
+            for p in polys:
+                d.polygon([(x0 + x * k, y0 + y * k) for x, y in p], fill=v)
+        m = letters.rounded(m, k * .022)
+        s = letters.SLANT
+        m = m.transform(size, Image.AFFINE, (1, s, -s * (y0 + k / 2), 0, 1, 0), resample=Image.BICUBIC)
+        im = letters.style(m, y0, cap, [(0, (255, 255, 255)), (1, (206, 210, 216))], (255, 255, 255), (10, 14, 12), out_w=.055, drop=.05)
+        sheet.alpha_composite(letters.shrink(im), ((i % columns) * cell[0], (i // columns) * cell[1]))
+        widths.append(int(round((w + .13) * cap / 2)))
+    lines = ["Line %d=%s" % (r, FONT[r * columns:(r + 1) * columns]) for r in range(rows)]
+    return sheet, rows, FONT_INI % ("\n".join(lines), "\n".join("%d=%d" % (i, w) for i, w in enumerate(widths)))
+
+
 def main():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -196,8 +350,20 @@ def main():
     for name, im in (("Stage", stage()), ("Dome", dome_image()), ("Balls 7x1", ball_sheet())):
         im.save(os.path.join(g, name + ".png"), optimize=True)
         print("%-12s %s %d KB" % (name, im.size, os.path.getsize(os.path.join(g, name + ".png")) // 1024))
+    for folder, name, im in (("Background", "Menu.jpg", menu()), ("UI", "Profile card (doubleres).png", profile_card()),
+                             ("UI", "ModIcon (doubleres).png", mod_icon()), ("UI", "Step artist (doubleres).png", step_artist()),
+                             ("UI", "Step artist label (doubleres).png", step_artist_label())):
+        f = os.path.join(a.out, "Graphics", folder)
+        os.makedirs(f, exist_ok=True)
+        im.save(os.path.join(f, name), **({"quality": 90} if name.endswith("jpg") else {"optimize": True}))
+        print("%-30s %s %d KB" % (name, im.size, os.path.getsize(os.path.join(f, name)) // 1024))
     fonts = os.path.join(a.out, "Fonts")
     os.makedirs(fonts, exist_ok=True)
+    sheet, rows, ini = block_font()
+    sheet.save(os.path.join(fonts, "Block 16x%d (doubleres).png" % rows), optimize=True)
+    with open(os.path.join(fonts, "Block.ini"), "w", newline="\n", encoding="utf-8") as h:
+        h.write(ini)
+    print("Block font   %s" % (sheet.size,))
     ball_digits().save(os.path.join(fonts, "Ball digits 12x1 (doubleres).png"), optimize=True)
     with open(os.path.join(fonts, "Ball digits.ini"), "w", newline="\n") as h:
         h.write(DIGITS_INI % (CHARS, "\n".join("%d=%d" % (i, 23) for i in range(len(CHARS)))))
