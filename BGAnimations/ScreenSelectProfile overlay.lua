@@ -147,7 +147,7 @@ local function KeyboardFrame()
         -- highlight behind the key under the cursor
         Def.Quad { InitCommand=function(self) self:y(50):zoomto(58, 54):diffuse(color("#ffe600")) end },
         Def.Quad { InitCommand=function(self) self:y(50):zoomto(52, 48):diffuse(color("#202838")) end },
-        Def.BitmapText { Font="Montserrat normal 20px", Text=S("KeyboardHint"), InitCommand=function(self) self:y(118):zoom(0.62):wrapwidthpixels((CardItemW - 10) / 0.62):shadowlength(1) end },
+        Def.BitmapText { Font="Montserrat semibold 20px", Text=S("KeyboardHint"), InitCommand=function(self) self:y(142):zoom(0.9):wrapwidthpixels((CardItemW - 14) / 0.9):shadowlength(1) end },
         Def.BitmapText { Name="Msg", Font="Montserrat semibold 20px", InitCommand=function(self) self:y(90):zoom(0.7):diffuse(color("#ff6a5c")):shadowlength(1) end },
     }
     for _, o in ipairs(KeyOffsets) do
@@ -199,7 +199,7 @@ local function EditorFrame()
             Def.BitmapText { Name="Label", Font="Montserrat semibold 20px", InitCommand=function(self) self:y(52):zoom(0.8):maxwidth((CardItemW - 20) / 0.8):shadowlength(1) end },
         },
         Def.BitmapText { Name="Msg", Font="Montserrat semibold 20px", InitCommand=function(self) self:y(90):zoom(0.7):diffuse(color("#ff6a5c")):shadowlength(1) end },
-        Def.BitmapText { Font="Montserrat normal 20px", Text=S("EditHint"), InitCommand=function(self) self:y(118):zoom(0.62):wrapwidthpixels((CardItemW - 10) / 0.62):shadowlength(1) end },
+        Def.BitmapText { Font="Montserrat semibold 20px", Text=S("EditHint"), InitCommand=function(self) self:y(142):zoom(0.9):wrapwidthpixels((CardItemW - 14) / 0.9):shadowlength(1) end },
     }
     local Photo = t[4]
     for _, o in ipairs(PhotoOffsets) do
