@@ -69,8 +69,12 @@ def main():
     ap.add_argument("--songs", action="append", help="songs folder (repeatable), default ~/.project-outfox/Songs")
     ap.add_argument("--out", default=os.path.join(here, "Thumbs", "_clips"), help="output folder, default <theme>/Thumbs/_clips")
     ap.add_argument("--jobs", type=int, default=2, help="videos at a time, default 2")
+    ap.add_argument("--cores", type=int, default=2, help="processor cores to use, 0 for all; default 2: on a Pi 5, all of them "
+                    "reach its temperature limit and are no faster")
     ap.add_argument("--force", action="store_true", help="make every copy again")
     a = ap.parse_args()
+    if a.cores > 0 and hasattr(os, "sched_setaffinity"):        # ffmpeg inherits it
+        os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:a.cores])
     counts = {}
     with ThreadPoolExecutor(a.jobs) as pool:
         work = [pool.submit(make_clip, d, os.path.join(a.out, pack, song + ".mp4"), a.force)

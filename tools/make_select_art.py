@@ -15,6 +15,7 @@
   Graphics/UI/ModIcon (doubleres).png        the black badge with a green edge (AV, BGA, noteskin)
   Graphics/UI/Step artist (doubleres).png, Step artist label (doubleres).png   the plate of the
                                       song transition
+  Graphics/Common splash.png          the window OutFox shows while it loads
   Graphics/CornerArrows/<corner> <word> (doubleres).png   the arrows at the corners: red BACK at the
                                       top, grey while the groups are open, blue SHIFT at the bottom
 
@@ -217,6 +218,23 @@ def plate(size, box, r, fill, line, width, scale=4, glow=0):
 
 
 EDGE = (62, 230, 96, 255)
+
+
+def splash(w=854, h=480):
+    """The loading window: the hall, a hexagon of green light and the theme's name."""
+    k = 2
+    im = menu().resize((w * k, h * k), Image.LANCZOS).convert("RGB")
+    yy, xx = np.mgrid[0:h * k, 0:w * k].astype(float)
+    cx, cy, r = w * k / 2, h * k / 2, h * k * .40
+    dx, dy = np.abs(xx - cx), np.abs(yy - cy)
+    d = np.maximum(dx * .5 + dy * 3 ** .5 / 2, dx) - r                     # to the sides of a hexagon
+    col, a = light(d / k, 1.0)
+    out = over(np.asarray(im, float), col, a * .95)
+    col, a = light((d + r * .09) / k, .2)
+    out = Image.fromarray(np.clip(over(out, col, a * .35), 0, 255).astype(np.uint8)).convert("RGBA").resize((w, h), Image.LANCZOS)
+    name = text("HEXAGONO", 74, (96, 255, 120))
+    out.alpha_composite(name, ((w - name.width) // 2, (h - name.height) // 2))
+    return out.convert("RGB")
 
 
 def profile_card(w=620, h=832):
@@ -447,6 +465,7 @@ def main():
         os.makedirs(f, exist_ok=True)
         im.save(os.path.join(f, name), **({"quality": 90} if name.endswith("jpg") else {"optimize": True}))
         print("%-30s %s %d KB" % (name, im.size, os.path.getsize(os.path.join(f, name)) // 1024))
+    splash().save(os.path.join(a.out, "Graphics", "Common splash.png"), optimize=True)
     f = os.path.join(a.out, "Graphics", "CornerArrows")
     os.makedirs(f, exist_ok=True)
     for right in (False, True):
