@@ -1,4 +1,4 @@
--- Stage break (40 misses in a row): the Phoenix 2 "HEY! WHY DON'T YOU JUST GET UP AND
+-- PASS M and PASS G: Pass.lua. Stage break (40 misses in a row): the Phoenix 2 "HEY! WHY DON'T YOU JUST GET UP AND
 -- DANCE MAN?" animation when its local video exists (pi/assets/stagebreak.py), else the
 -- theme's own animation below. This is a transition loaded with the gameplay screen,
 -- so it also gets the screen's own commands when the song starts (On, and Begin, which
@@ -14,6 +14,7 @@
 local CpuAutoPlay = LoadModule("Gameplay.CpuAutoPlay.lua")
 local Rules = LoadModule("PIU/StageBreak.Rules.lua")
 local function AllBroke() return Rules.AllBroke(GAMESTATE:GetHumanPlayers(), PIUStageBreak) end
+local function Scene() return Rules.Scene(GAMESTATE:GetHumanPlayers(), PIUStageBreak) end
 local function SaveScores(Save)
     for _, Level in ipairs({ "ModsLevel_Song", "ModsLevel_Current" }) do
         GAMESTATE:GetSongOptionsObject(Level):SaveScore(Save)
@@ -27,6 +28,8 @@ local function WithoutBrokenScores(Frame)
             if not CpuAutoPlay.SaveScore(CpuAutoPlayOn(), Broken) then SaveScores(false) end
         end,
         Frame,
+        -- PASS M and PASS G have a scene of their own, loaded only when somebody has one on
+        (PIUPass[PLAYER_1] or PIUPass[PLAYER_2]) and LoadActor("Pass", Scene) or Def.Actor {},
     }
 end
 
@@ -35,8 +38,8 @@ if Video then
     local Started = false
     return WithoutBrokenScores(Def.ActorFrame {
         StartTransitioningCommand=function(self)
-            local Broke = AllBroke()
-            Trace("StageBreak: StartTransitioning, all broke: " .. tostring(Broke) .. ", started before: " .. tostring(Started))
+            local Broke = Scene() == "break"
+            Trace("StageBreak: StartTransitioning, scene: " .. tostring(Scene()) .. ", started before: " .. tostring(Started))
             if Started or not Broke then return end
             Started = true
             self:playcommand("StageBreakStart")
@@ -63,7 +66,7 @@ local t = Def.ActorFrame{
     -- only a stage break shows it; a song ended with empty life bars goes straight on
     InitCommand=function(self) self:visible(false) end,
     StartTransitioningCommand=function(self)
-        if Started or not AllBroke() then return end
+        if Started or Scene() ~= "break" then return end
         Started = true
         self:visible(true):playcommand("StageBreakStart")
     end,

@@ -13,6 +13,9 @@
 --       every player who joined is marked broken (marks[pn]); this ends the song, plays
 --       the "HEY! WHY DON'T YOU JUST GET UP AND DANCE MAN?" animation and skips the score
 --       screen. A song that only ended with an empty life bar does neither.
+--   Scene(players, marks) -> "break", "pass" or nil
+--       what is shown at the end: marks[pn] is "break" (40 misses) or "pass". The PASS scene only
+--       when nobody broke; nil while somebody plays on
 --   Silence(screen)                                 the song's music goes quiet: the engine
 --       ends the play but lets the music run until the screen is gone
 local R = {}
@@ -41,6 +44,14 @@ function R.AllBroke(Players, Marks)
         if not Marks[pn] then return false end
     end
     return true
+end
+
+function R.Scene(Players, Marks)
+    if not R.AllBroke(Players, Marks) then return nil end
+    for _, pn in ipairs(Players) do
+        if Marks[pn] ~= "pass" then return "break" end
+    end
+    return "pass"
 end
 
 function R.Silence(Screen)

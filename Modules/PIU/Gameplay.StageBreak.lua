@@ -29,8 +29,8 @@ end
 
 return function(pn)
     local function Controller() return GAMESTATE:GetPlayerState(pn):GetPlayerController() end
-    local function Break(Why)
-        PIUStageBreak[pn] = true
+    local function Break(Mark, Why)
+        PIUStageBreak[pn] = Mark
         Trace("StageBreak: " .. ToEnumShortString(pn) .. " " .. Why)
         SetFail(pn, "FailType_Immediate")
         local Screen = SCREENMAN:GetTopScreen()
@@ -55,15 +55,15 @@ return function(pn)
             local Misses = Stats:GetTapNoteScores("TapNoteScore_Miss") + Stats:GetTapNoteScores("TapNoteScore_CheckpointMiss")
             local Fail = GAMESTATE:GetPlayerState(pn):GetPlayerOptions("ModsLevel_Current"):FailSetting()
             if Rules.ShouldBreak(Stats:GetCurrentMissCombo(), Fail, Controller(), PIUStageBreak[pn]) then
-                Break("missed " .. Rules.MISSES .. " in a row")
+                Break("break", "missed " .. Rules.MISSES .. " in a row")
             elseif PIUPass[pn] == "M" and Rules.ShouldPass("M", Misses, nil, Controller(), PIUStageBreak[pn]) then
-                Break("PASS M: " .. Misses .. " misses")
+                Break("pass", "PASS M: " .. Misses .. " misses")
             end
         end,
         -- the gauge of Gameplay.Life.lua
         UpdateLifeMessageCommand=function(self, params)
             if params.Player ~= pn or PIUPass[pn] ~= "G" then return end
-            if Rules.ShouldPass("G", nil, params.Life, Controller(), PIUStageBreak[pn]) then Break("PASS G: the life bar is empty") end
+            if Rules.ShouldPass("G", nil, params.Life, Controller(), PIUStageBreak[pn]) then Break("pass", "PASS G: the life bar is empty") end
         end,
     }
 end

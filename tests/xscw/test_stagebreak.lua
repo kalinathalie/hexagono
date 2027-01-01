@@ -59,3 +59,20 @@ Test("StageBreak.ShouldPass: never without a PASS, twice or on autoplay", functi
     CheckEq(R.ShouldPass(nil, 99, 0, "PlayerController_Human", false), false, "off"); CheckEq(R.ShouldPass("M", 5, 0, "PlayerController_Human", true), false, "already ended")
     CheckEq(R.ShouldPass("M", 5, 0, "PlayerController_Autoplay", false), false, "autoplay"); CheckEq(R.ShouldPass("M", nil, nil, "PlayerController_Human", false), false, "no counts yet")
 end)
+
+Test("StageBreak.Scene: what is shown when the song ends early", function()
+    CheckEq(R.Scene({ "P1" }, { P1 = "break" }), "break", "40 misses in a row"); CheckEq(R.Scene({ "P1" }, { P1 = "pass" }), "pass", "PASS M or G")
+    CheckEq(R.Scene({ "P1", "P2" }, { P1 = "pass", P2 = "pass" }), "pass", "both by PASS"); CheckEq(R.Scene({ "P1", "P2" }, { P1 = "pass", P2 = "break" }), "break", "one of them broke")
+    CheckEq(R.Scene({ "P1", "P2" }, { P1 = "pass" }), nil, "the other is still playing"); CheckEq(R.Scene({ "P1" }, {}), nil, "the song ended by itself")
+end)
+
+-- The rhythm of the PASS scene
+Test("PassScene: four lines, one after the other, all in before the cut and the end", function()
+    local Scene = LoadModule("PIU/PassScene.lua"); local Last, LastY = 0, -999
+    CheckEq(#Scene.LINES, 4, "HEY!! / IS THIS / REALLY / YOUR BEST?")
+    for i, Line in ipairs(Scene.LINES) do
+        Check(Line.At > Last, "line " .. i .. " after the one before"); Check(Line.Y > LastY, "and under it"); Last, LastY = Line.At, Line.Y
+        local File = io.open("Graphics/Pass/Line " .. i .. " (doubleres).png", "rb"); Check(File ~= nil, "its art is there"); if File then File:close() end
+    end
+    Check(Scene.CUT >= Last + Scene.LAND, "the light cuts all of them"); Check(Scene.FADE > Scene.CUT + 0.8, "there is time to read"); Check(Scene.LENGTH > Scene.FADE and Scene.LENGTH <= 4.5, "and it is short")
+end)
