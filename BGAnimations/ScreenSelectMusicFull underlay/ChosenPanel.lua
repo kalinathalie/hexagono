@@ -120,7 +120,7 @@ else
     Ball[#Ball + 1] = Def.Sprite { Name="Body", Texture=THEME:GetPathG("", "DifficultyDisplay/LargeBall"), InitCommand=function(self) self:zoom(1.1) end }
     Ball[#Ball + 1] = Def.BitmapText { Name="Type", Font="Montserrat extrabold 20px", InitCommand=function(self) self:y(-36):zoom(0.7):shadowlength(1) end }
 end
-Ball[#Ball + 1] = Def.BitmapText { Name="Level", Font="Montserrat numbers 40px", InitCommand=function(self) self:y(12):zoom(1.5):shadowlength(3) end }
+Ball[#Ball + 1] = Def.BitmapText { Name="Level", Font="Ball digits", InitCommand=function(self) self:y(12):zoom(2) end }
 
 -- READY stamp over the ball once the player confirms the difficulty (Phoenix ring art when present)
 local ReadyArt = Art("Phoenix/READY_" .. Tag)

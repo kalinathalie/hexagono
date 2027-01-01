@@ -4,24 +4,22 @@
 -- and cursors arrive through the ChartRowChanged message from ChartDisplay.lua.
 -- While a song is chosen the row moves up to the wheel's place and grows.
 --
--- Art, in order of preference: the local Phoenix graphics (Graphics/Phoenix),
--- the local XSanity graphics (Graphics/XSanity), then the theme's own ball.
+-- The balls are the theme's own, in the style of Phoenix 2 (tools/make_select_art.py), in an arc;
+-- the cursors and the grades come from the local Phoenix art, else from XSanity's.
 local Row = LoadModule("Select.ChartRow.lua")
 local Art = LoadModule("Select.Art.lua")
 local Grading = LoadModule("PIU/Score.Grading.lua")
 
 local PX = {
-    Balls = Art("Phoenix/fullbar balls 7x1"),     -- red, green, purple, blue, grey, cyan, yellow
-    Base = Art("Phoenix/blackball"),               -- dark empty ball under every slot
+    Balls = THEME:GetPathG("", "Select/Balls"),      -- red, green, purple, blue, empty, cyan, yellow
     Cursor = { P1 = Art("Phoenix/fullbar_PlayerNumber_P1_cursor"), P2 = Art("Phoenix/fullbar_PlayerNumber_P2_cursor") },
 }
-local PhoenixFrame = { single = 0, double = 1, singlep = 2, doublep = 3, half = 5, coop = 6 }
+local PhoenixFrame = { single = 0, double = 1, singlep = 2, doublep = 3, empty = 4, half = 5, coop = 6 }
+local Wheel = LoadModule("Select.Wheel.lua")
 local XS = {
-    Balls = Art("XSanity/StepList_Ballons 4x4"),  -- glossy balls by type, frame 7 = empty
     Grades = Art("XSanity/sl_grade 1x17"),        -- small SSS+ .. F labels
     Cursor = Art("XSanity/SSM-FULL-CURSOR 2x2"),  -- 1P top / 2P bottom half rings
 }
-local UsePhoenix = PX.Balls and PX.Base
 
 local Records
 
@@ -43,11 +41,8 @@ Records = LoadModule("Select.Records.lua")({
 
 local Visible = 13
 local SlotW = 76
-local RowY, ChosenY, ChosenZoom = 650, 470, 1.15
+local RowY, ChosenY, ChosenZoom = 632, 470, 1.15
 local RecordColor = color("#ffe15a")
-
--- Fallback colors when no ball art is present
-local KindColor = { single = color("#ff2d2d"), double = color("#1fbf3a") }
 
 -- Grade icon of a record: Phoenix R_/B_ icons, else the XSanity label sheet
 local function SetGrade(Sprite, Best)
@@ -88,9 +83,7 @@ local t = Def.ActorFrame {
             if Chart then
                 local Info = Row.Info(Chart)
                 local Style = Row.Style(Info)
-                if UsePhoenix then Ball:visible(true):setstate(PhoenixFrame[Style.Name] or 6)
-                elseif XS.Balls then Ball:setstate(Style.Ball)
-                else Ball:diffuse(KindColor[Row.Kind(Info)] or ChartTypeToColor(Chart)) end
+                Ball:setstate(PhoenixFrame[Style.Name] or PhoenixFrame.coop)
                 Slot:GetChild("Level"):visible(true):settext(Row.LevelText(Info))
                 for _, pn in ipairs({ PLAYER_1, PLAYER_2 }) do
                     local Tag = ToEnumShortString(pn)
@@ -100,13 +93,11 @@ local t = Def.ActorFrame {
                     local CursorOn = params.Chosen and GAMESTATE:IsHumanPlayer(pn) and Index[pn] == Item.Index
                     Slot:GetChild("Cursor" .. Tag):visible(CursorOn)
                     -- the cursor's 1P/2P label sits where the record is: move the record past it
-                    local HasCursorArt = UsePhoenix and PX.Cursor[Tag] or XS.Cursor
+                    local HasCursorArt = PX.Cursor[Tag] or XS.Cursor
                     Slot:GetChild("Record" .. Tag):y((pn == PLAYER_1 and -1 or 1) * ((CursorOn and HasCursorArt) and 66 or 50))
                 end
             else
-                if UsePhoenix then Ball:visible(false)
-                elseif XS.Balls then Ball:setstate(Row.EmptyBall)
-                else Ball:diffuse(color("#2a2f3a")) end
+                Ball:setstate(PhoenixFrame.empty)
                 Slot:GetChild("Level"):visible(false)
                 for _, Tag in ipairs({ "P1", "P2" }) do
                     Slot:GetChild("Record" .. Tag):settext("")
@@ -139,7 +130,7 @@ local t = Def.ActorFrame {
 
 local function Cursor(Tag)
     local Pulse = function(self) self:diffuseshift():effectcolor1(color("1,1,1,1")):effectcolor2(color("1,1,1,0.55")):effectperiod(0.8) end
-    if UsePhoenix and PX.Cursor[Tag] then
+    if PX.Cursor[Tag] then
         -- Phoenix ring halves: 1P above, 2P below, both centered on the ball
         return Def.Sprite { Name="Cursor" .. Tag, Texture=PX.Cursor[Tag], InitCommand=function(self) self:zoom(1.35):visible(false) Pulse(self) end }
     elseif XS.Cursor then
@@ -154,28 +145,19 @@ local function Cursor(Tag)
     }
 end
 
-local function BallSprites()
-    if UsePhoenix then
-        return {
-            Def.Sprite { Texture=PX.Base, InitCommand=function(self) self:zoom(1.0) end },
-            Def.Sprite { Name="Ball", Texture=PX.Balls, InitCommand=function(self) self:zoom(1.17):animate(false):visible(false) end },
-        }
-    elseif XS.Balls then
-        return { Def.Sprite { Name="Ball", Texture=XS.Balls, InitCommand=function(self) self:zoom(0.42):animate(false):setstate(Row.EmptyBall) end } }
-    end
-    return { Def.Sprite { Name="Ball", Texture=THEME:GetPathG("", "DifficultyDisplay/Ball"), InitCommand=function(self) self:zoom(1.05):diffuse(color("#2a2f3a")) end } }
-end
-
 for i = 1, Visible do
     local Slot = Def.ActorFrame {
         Name="Slot" .. i,
-        InitCommand=function(self) self:x((i - (Visible + 1) / 2) * SlotW) end,
+        InitCommand=function(self)
+            local X = (i - (Visible + 1) / 2) * SlotW
+            self:xy(X, Wheel.BallY(X))
+        end,
     }
-    for _, Sprite in ipairs(BallSprites()) do Slot[#Slot + 1] = Sprite end
+    Slot[#Slot + 1] = Def.Sprite { Name="Ball", Texture=PX.Balls, InitCommand=function(self) self:animate(false):setstate(PhoenixFrame.empty) end }
     Slot[#Slot + 1] = Def.BitmapText {
         Name="Level",
-        Font="Montserrat numbers 40px",
-        InitCommand=function(self) self:zoom(0.72):shadowlength(2):visible(false) end
+        Font="Ball digits",
+        InitCommand=function(self) self:maxwidth(60):visible(false) end
     }
     -- player 1 above the bubble: grade icon on the rim, record above it; player 2 below
     Slot[#Slot + 1] = Def.Sprite { Name="GradeP1", InitCommand=function(self) self:y(-33):visible(false) end }

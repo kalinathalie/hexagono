@@ -1,8 +1,6 @@
--- Song title, artist and BPM on a dark band right under the preview strip
--- (Phoenix layout), so the text never covers the video.
-local Art = LoadModule("Select.Art.lua")
-local BandArt = Art("XSanity/SM-BACKTITLE")
-local BandY = 378
+-- Song title, artist and BPM right under the preview strip, over the blue mosaic of the stage
+-- (Graphics/Select/Stage.png), as in Phoenix 2.
+local BandY = 382
 
 local function BpmText(Song)
     if not Song then return "" end
@@ -35,11 +33,8 @@ local t = Def.ActorFrame {
     end,
 }
 
-if BandArt then
-    t[#t+1] = Def.Sprite { Texture=BandArt, InitCommand=function(self) self:zoomto(SCREEN_WIDTH, 70):diffusealpha(0.9) end }
-else
-    t[#t+1] = Def.Quad { InitCommand=function(self) self:zoomto(SCREEN_WIDTH, 64):diffuse(Color.Black):diffusealpha(0.65):fadeleft(0.15):faderight(0.15) end }
-end
+-- a soft shade behind the text, so it reads over any block of the mosaic
+t[#t+1] = Def.Quad { InitCommand=function(self) self:zoomto(760, 58):diffuse(Color.Black):diffusealpha(0.35):fadeleft(0.35):faderight(0.35):fadetop(0.2):fadebottom(0.4) end }
 
 t[#t+1] = Def.BitmapText {
     Name="Title",

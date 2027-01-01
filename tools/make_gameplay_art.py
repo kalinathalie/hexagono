@@ -78,6 +78,9 @@ DIGITS = {
     "7": ([rect(0, 0, W, DH), rect(W - DV, 0, W, 1)], [corner(W, 0, (-.14, .14))]),
     "8": ([rect(0, 0, W, 1)], [rect(DV, DH, W - DV, .40), rect(DV, .61, W - DV, 1 - DH), [(.07, .505), (0, .44), (0, .57)], [(W - .07, .505), (W, .44), (W, .57)]] + corners(W, "tl tr bl br", .14)),
     "9": ([rect(0, 0, W, 1)], [rect(DV, DH, W - DV, .40), rect(0, .61, W - DV, 1 - DH), corner(0, .61, (.14, -.14))] + corners(W, "tl tr br", .14)),
+    # for the difficulty balls (tools/make_select_art.py): co-op "x2" and unrated "??"
+    "x": ([[(.06, .34), (.36, .34), (.88, 1), (.58, 1)], [(.58, .34), (.88, .34), (.36, 1), (.06, 1)]], []),
+    "?": ([rect(.04, 0, W, DH), rect(W - DV, 0, W, .58), rect(.34, .38, W, .58), rect(.34, .38, .34 + DV, .68), rect(.34, .79, .34 + DV, 1)], [corner(W, 0, (-.14, .14)), corner(W, .58, (-.14, -.14))]),
 }
 
 
@@ -95,7 +98,7 @@ def glyph_mask(fill, cut, height, width, radius):
     for polys, v in ((fill, 255), (cut, 0)):
         for p in polys:
             pts = [(pad + x * k, pad + y * k) for x, y in p]
-            if len(pts) == 4 and v == 255 and pts[0][1] == pts[1][1]:
+            if len(pts) == 4 and v == 255 and pts[0][1] == pts[1][1] and pts[0][0] == pts[3][0]:
                 d.rectangle([pts[0], (pts[2][0] - 1, pts[2][1] - 1)], fill=v)
             else:
                 d.polygon(pts, fill=v)

@@ -4,7 +4,7 @@
 -- The copies share the middle one's texture and do not decode, so the video is
 -- decoded once. The top HUD is drawn over the upper part of the strip.
 local StripH = 346
-local CenterW = 800
+local CenterW = 616          -- 16:9: the whole video shows, as in Phoenix 2
 local FadeTime = 0.25
 local ImagePreviewOnly = LoadModule("Config.Load.lua")("ImagePreviewOnly", "Save/OutFoxPrefs.ini")
 local ChartPreview = LoadModule("Config.Load.lua")("ChartPreview", "Save/OutFoxPrefs.ini")
@@ -96,8 +96,8 @@ local t = Def.ActorFrame {
     Copy("Center", 0, true),
 
     -- Soft seams between the middle and the side copies
-    Def.Quad { InitCommand=function(self) self:x(-CenterW / 2):zoomto(90, StripH):diffuse(Color.Black):diffusealpha(0.7):fadeleft(0.5):faderight(0.5) end },
-    Def.Quad { InitCommand=function(self) self:x(CenterW / 2):zoomto(90, StripH):diffuse(Color.Black):diffusealpha(0.7):fadeleft(0.5):faderight(0.5) end },
+    Def.Quad { InitCommand=function(self) self:x(-CenterW / 2):zoomto(60, StripH):diffuse(Color.Black):diffusealpha(0.7):fadeleft(0.5):faderight(0.5) end },
+    Def.Quad { InitCommand=function(self) self:x(CenterW / 2):zoomto(60, StripH):diffuse(Color.Black):diffusealpha(0.7):fadeleft(0.5):faderight(0.5) end },
     -- Fade into the title band at the bottom
     Def.Quad { InitCommand=function(self) self:y(StripH / 2 - 30):zoomto(SCREEN_WIDTH, 60):diffuse(Color.Black):diffusealpha(0.8):fadetop(1) end },
 }

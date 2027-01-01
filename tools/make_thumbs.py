@@ -9,7 +9,7 @@ the banner; otherwise the banner itself is resized. Output goes to the theme's
 Thumbs folder (Thumbs/<pack>/<song>.jpg), 400x300, which the wheel loads by song folder.
 
 Two more images, only for the songs that need them:
-  Thumbs/_strips/<pack>/<song>.jpg   800x346, the preview strip on top of the song select, for
+  Thumbs/_strips/<pack>/<song>.jpg   616x346, the preview strip on top of the song select, for
                                      songs without a preview video: from the preview when it is an
                                      image (some are 4K PNGs, a quarter of a second to decode), else
                                      from the background (the cached one is 160 px wide, a blur)
@@ -31,7 +31,7 @@ from PIL import Image, ImageOps
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".bmp", ".gif")
 VIDEO_EXT = (".mpg", ".mpeg", ".mp4", ".avi", ".mkv", ".webm", ".mov", ".ogv", ".flv", ".wmv", ".m4v")
 W, H = 400, 300
-STRIP = (800, 346)         # the middle of SongPreview.lua
+STRIP = (616, 346)         # the middle of SongPreview.lua
 SCREEN = (1280, 720)       # the theme's resolution
 
 

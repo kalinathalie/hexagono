@@ -1,9 +1,9 @@
--- The STAGE plate of Phoenix 2, between the two life bars; beside the bar in double, where the
--- bar takes the center
+-- The STAGE plate of Phoenix 2, between the two life bars. In double the bar takes the center: the
+-- plate goes to its left, since the logo is on the right
 local pn = GAMESTATE:GetMasterPlayerNumber()
 local IsDouble = GAMESTATE:GetCurrentStyle():GetStyleType() == "StyleType_OnePlayerTwoSides"
 local IsCenter = GAMESTATE:GetNumPlayersEnabled() == 1 and (IsDouble or Center1Player() or GAMESTATE:GetIsFieldCentered(pn))
-local X = IsCenter and ((IsDouble and 746 or 386) / 2 + 52) or 0
+local X = IsCenter and -((IsDouble and 746 or 386) / 2 + 52) or 0
 
 return Def.ActorFrame {
     InitCommand=function(self) self:xy(SCREEN_CENTER_X + X, -60) end,

@@ -27,6 +27,13 @@ local t = Def.ActorFrame {
 }
 
 t[#t+1] = LoadActor("SongPreview")
+-- the dark dome of Phoenix 2 behind the top bar, over the preview
+t[#t+1] = Def.Sprite {
+    Texture=THEME:GetPathG("", "Select/Dome"),
+    InitCommand=function(self) self:valign(0):xy(SCREEN_CENTER_X, -120) end,
+    OnCommand=function(self) self:easeoutexpo(0.5):y(0) end,
+    OffCommand=function(self) self:stoptweening():easeoutexpo(0.5):y(-120) end,
+}
 t[#t+1] = LoadActor("TitleBlock")
 t[#t+1] = LoadActor("MusicWheel") .. { Name="MusicWheel" }
 t[#t+1] = LoadActor("ChartDisplay")

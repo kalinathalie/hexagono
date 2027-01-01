@@ -1,16 +1,18 @@
 -- Select.Wheel: geometry of the jacket wheel on the song select screen (and of
 -- the group cards, which reuse SlotVisible). Pure Lua, no engine calls.
 --
---   Position(Offset) -> X, Zoom
---       Offset = slot distance from the selected item; Phoenix spacing: 222 px to
---       the neighbours, then 205 px; the selected item at full size, the rest 80%
+--   Position(Offset) -> X, Zoom, Turn
+--       Offset = slot distance from the selected item, measured on Phoenix 2: the jackets hang on
+--       a curved wall, so the neighbours are the smallest and the next ones come nearer; Turn is
+--       their rotation around the vertical axis, in degrees
+--   BallY(X) -> how much lower a difficulty ball hangs at X from the center: they form an arc
 --   SlotVisible(Offset, Count) -> bool
 --       false for slots that would repeat a song when the list is shorter than the wheel
 --   Counter(Index, Total) -> "036/139"
 --   ImageKind(HasJacket, HasBanner) -> "jacket" | "banner" | "none"
 --   ThumbPath(SongDir, ThemeName) -> "/Themes/<theme>/Thumbs/<pack>/<song>.jpg" | nil
 --       sharp 400x300 thumbnail made by tools/make_thumbs.py from the song's background
---   StripPath(SongDir, ThemeName) -> the same under Thumbs/_strips: 800x346 preview strip of songs
+--   StripPath(SongDir, ThemeName) -> the same under Thumbs/_strips: 616x346 preview strip of songs
 --       without a preview video
 --   ArtPath(SongDir, ThemeName) -> the same under Thumbs/_art: 1280x720 copy of a larger background
 --   PREVIEW_DELAY   seconds on a song before its music and video load: longer than a held panel
@@ -23,13 +25,18 @@ local Wheel = {}
 Wheel.PREVIEW_DELAY = 0.6
 Wheel.SHARPEN_DELAY, Wheel.SHARPEN_STAGGER = 0.3, 0.04
 
-local NEIGHBOR, STEP, SIDE_ZOOM = 222, 205, 0.8
+local X_AT, ZOOM_AT = { 227, 436, 648, 860 }, { 0.82, 0.88, 0.94, 1.0 }
+local TURN_AT = { 24, 31, 35, 38 }
 
 function Wheel.Position(Offset)
-    if Offset == 0 then return 0, 1 end
-    local Dist = math.abs(Offset)
+    if Offset == 0 then return 0, 1, 0 end
+    local Dist = math.min(math.abs(Offset), #X_AT)
     local Sign = Offset < 0 and -1 or 1
-    return Sign * (NEIGHBOR + (Dist - 1) * STEP), SIDE_ZOOM
+    return Sign * X_AT[Dist], ZOOM_AT[Dist], Sign * TURN_AT[Dist]
+end
+
+function Wheel.BallY(X)
+    return 16 * (X / 460) ^ 2
 end
 
 -- With N items and wrap-around, offsets -floor((N-1)/2) .. N-1-floor((N-1)/2)

@@ -11,7 +11,7 @@ local PickArt = Art("XSanity/SM-WHEELPICK")
 local WheelSize = 9            -- 7 visible + 2 off-screen slots
 local WheelCenter = 5
 local ImageW, ImageH = 236, 177  -- 4:3, the shape of the song banners (_B.png 640x480)
-local BandH = 28                 -- dark band with the title at the bottom of each jacket
+local BandH = 30                 -- dark band with the title at the bottom of each jacket
 local WheelY = 505
 local Green = color("#3cff5c")
 
@@ -173,6 +173,8 @@ local SharpenDelay, SharpenStagger = Wheel.SHARPEN_DELAY, Wheel.SHARPEN_STAGGER
 
 local t = Def.ActorFrame {
     InitCommand=function(self)
+        -- perspective for the side jackets, which are turned like a curved wall
+        self:fov(60):vanishpoint(SCREEN_CENTER_X, WheelY)
         self:y(SCREEN_HEIGHT + 160)
         UpdateItemTargets(SongIndex)
     end,
@@ -310,9 +312,9 @@ for i = 1, WheelSize do
             end
 
             local Offset = i - WheelCenter
-            local X, Zoom = Wheel.Position(Offset)
+            local X, Zoom, Turn = Wheel.Position(Offset)
             local Center = (Offset == 0)
-            self:xy(SCREEN_CENTER_X + X, WheelY):zoom(Zoom)
+            self:xy(SCREEN_CENTER_X + X, WheelY):zoom(Zoom):rotationy(Turn)
             -- short lists: hide the slots that would repeat a song
             self:visible(Wheel.SlotVisible(Offset, #Songs))
             self:GetChild("Glow"):diffusealpha(Center and 0.55 or 0.25)
