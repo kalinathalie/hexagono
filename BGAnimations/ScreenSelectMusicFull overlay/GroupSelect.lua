@@ -34,7 +34,8 @@ local ScreenSelectMusic
 -- Used for quitting the game
 local IsHome = GAMESTATE:GetCoinMode() == "CoinMode_Home"
 local IsEvent = GAMESTATE:IsEventMode()
-local TickCount = 0 -- Used for InputEventType_Repeat
+local GroupHold = LoadModule("Select.GroupHold.lua")
+local UpperHold = GroupHold.New() -- a red panel held: each step acts once
 
 local IsOptionsList = { PLAYER_1 = false, PLAYER_2 = false }
 local IsSelectingGroup = false
@@ -153,7 +154,7 @@ local function InputHandler(event)
 
     -- Don't want to move when releasing the button
     if event.type == "InputEventType_Release" then
-        TickCount = 0
+        GroupHold.Release(UpperHold, pn)
         MESSAGEMAN:Broadcast("ExitTickDown")
         return
     end
@@ -205,6 +206,8 @@ local function InputHandler(event)
                 MESSAGEMAN:Broadcast("ScrollSub", { Direction = 1 })
             end
         elseif button == "Start" or button == "MenuStart" or button == "Center" then
+            -- held, it must not enter the category and choose its first group at once
+            if event.type ~= "InputEventType_FirstPress" then return end
             if IsFocusedMain then
                 IsFocusedMain = false
                 if CurSubIndex > #GroupsList[CurMainIndex].SubGroups then CurSubIndex = 1 end
@@ -229,19 +232,17 @@ local function InputHandler(event)
             end
 
         elseif button == "UpRight" or button == "UpLeft" or button == "Up" or button == "MenuUp" or button == "MenuDown" then
-            if not IsFocusedMain then
+            local Action = GroupHold.Upper(UpperHold, pn, event.type, IsFocusedMain, IsHome or IsEvent)
+            if Action == "focus" then
                 IsFocusedMain = true
                 MESSAGEMAN:Broadcast("RefreshHighlight")
-            elseif IsHome or IsEvent then
-                if event.type == "InputEventType_Repeat" then
-                    TickCount = TickCount + 1
-                    MESSAGEMAN:Broadcast("ExitTickUp")
-                    if TickCount == 15 then
-                        BlockScreenInput(false)
-                        SCREENMAN:GetTopScreen():Cancel()
-                    end
-                else
-                    MESSAGEMAN:Broadcast("ExitPressed")
+            elseif Action == "press" then
+                MESSAGEMAN:Broadcast("ExitPressed")
+            elseif Action == "tick" or Action == "exit" then
+                MESSAGEMAN:Broadcast("ExitTickUp")
+                if Action == "exit" then
+                    BlockScreenInput(false)
+                    SCREENMAN:GetTopScreen():Cancel()
                 end
             end
         end
@@ -557,7 +558,7 @@ t[#t+1] = Def.ActorFrame {
         ExitTickUpMessageCommand=function(self)
             self:stoptweening()
             :linear(0.2)
-            :cropright(1 - (TickCount + 1) / 15)
+            :cropright(1 - (UpperHold.Ticks + 1) / GroupHold.TICKS)
         end,
         ExitTickDownMessageCommand=function(self)
             self:stoptweening()

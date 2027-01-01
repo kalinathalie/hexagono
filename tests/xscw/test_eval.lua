@@ -218,20 +218,44 @@ Test("Eval.Result.BallArt names the scoreboard's ball for a chart", function()
     CheckEq(R.BallArt("single", 5.5), nil, "fractional meter")
 end)
 
-Test("Eval.Result.ExitPress: the 5th center press, once the table finished, leaves", function()
+Test("Eval.Result.ExitPress: once the score is up, one center press leaves", function()
+    local R = LoadModule("Eval.Result.lua")
+    local Count, Leave = R.ExitPress(0, 3.5)
+    CheckEq(Leave, true, "the first press, right when the table finished")
+    Count, Leave = R.ExitPress(0, 60.0)
+    CheckEq(Leave, true, "the first press, a minute later")
+end)
+
+Test("Eval.Result.ExitPress: while the score counts up, the 5th press skips it", function()
     local R = LoadModule("Eval.Result.lua")
     CheckEq(R.EXIT_PRESSES, 5, "five presses")
-    local Count, Leave = R.ExitPress(0, 1.0)
-    CheckEq(Count, 0, "before the table finished: not counted"); CheckEq(Leave, false, "and it stays")
-    Count = 0
+    local Count, Leave = 0, nil
     for i = 1, 4 do
-        Count, Leave = R.ExitPress(Count, 4.0)
+        Count, Leave = R.ExitPress(Count, 0.5 + i * 0.2)
+        CheckEq(Count, i, "press " .. i .. " counted")
         CheckEq(Leave, false, "press " .. i .. " stays")
     end
-    CheckEq(Count, 4, "four counted")
-    Count, Leave = R.ExitPress(Count, 4.0)
-    CheckEq(Leave, true, "the 5th leaves")
+    Count, Leave = R.ExitPress(Count, 1.5)
     CheckEq(Count, 5, "five counted")
-    Count, Leave = R.ExitPress(Count, 9.0)
-    CheckEq(Leave, true, "past five it still leaves")
+    CheckEq(Leave, true, "the 5th leaves, with the score still counting")
+end)
+
+Test("Eval.Result.ExitPress: a stray step while it counts up does not leave, the next one after it does", function()
+    local R = LoadModule("Eval.Result.lua")
+    local Count, Leave = R.ExitPress(0, 0.1)
+    CheckEq(Leave, false, "stray step at the end of the song")
+    Count, Leave = R.ExitPress(Count, 4.0)
+    CheckEq(Leave, true, "one press after the score is up")
+end)
+
+Test("Eval.Result.EXIT_GAP: quick taps all count, a bouncing panel does not", function()
+    local R = LoadModule("Eval.Result.lua")
+    local Gate = LoadModule("Pad.Gate.lua")
+    local G, Count, Leave = Gate.New(), 0, false
+    for i = 0, 4 do
+        if Gate.Accept(G, "P1", "Center", 10 + i * 0.15, R.EXIT_GAP) then Count, Leave = R.ExitPress(Count, 1.0) end
+    end
+    CheckEq(Count, 5, "five taps 0.15 s apart")
+    CheckEq(Leave, true, "and they leave")
+    CheckEq(Gate.Accept(G, "P1", "Center", 10.65, R.EXIT_GAP), false, "a bounce 0.05 s after the last one")
 end)

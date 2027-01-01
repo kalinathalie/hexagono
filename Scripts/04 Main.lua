@@ -81,11 +81,12 @@ function CpuAutoPlayOn()
 end
 -- One gate for the pad in every menu screen (Modules/Pad.Gate.lua): a first press that
 -- repeats the same panel of the same player too soon is not taken; releases and repeats
--- pass. Gameplay does not use it (the engine's InputDebounceTime covers a bouncing pad).
+-- pass. gap: see Pad.Gate, for a screen that counts quick taps. Gameplay does not use it
+-- (the engine's InputDebounceTime covers a bouncing pad).
 local MenuGate = LoadModule("Pad.Gate.lua")
 local MenuGateState = MenuGate.New()
-function MenuPressAccepted(event)
-    return MenuGate.AcceptEvent(MenuGateState, event, GetTimeSinceStart())
+function MenuPressAccepted(event, gap)
+    return MenuGate.AcceptEvent(MenuGateState, event, GetTimeSinceStart(), gap)
 end
 
 function ApplyCpuAutoPlay()

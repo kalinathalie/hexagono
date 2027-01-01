@@ -72,3 +72,26 @@ Test("Pad.Gate.AcceptEvent: releases and repeats pass; a key without button uses
         "two different keys without button are not one key")
     CheckEq(Gate.AcceptEvent(G, nil, 3.0), true, "no event")
 end)
+
+Test("Pad.Gate: a screen may ask for its own gap", function()
+    local Gate = LoadModule("Pad.Gate.lua")
+    local G = Gate.New()
+    CheckEq(Gate.Accept(G, "P1", "Center", 1.00, 0.12), true, "first")
+    CheckEq(Gate.Accept(G, "P1", "Center", 1.08, 0.12), false, "0.08 s: dropped")
+    CheckEq(Gate.Accept(G, "P1", "Center", 1.15, 0.12), true, "0.15 s: taken with a 0.12 s gap")
+    CheckEq(Gate.Accept(G, "P1", "Center", 1.30), false, "0.15 s again, without it: center's 0.25 s")
+    local E = { PlayerNumber = "P2", button = "Center", type = "InputEventType_FirstPress" }
+    Gate.AcceptEvent(G, E, 5.00, 0.12)
+    local E2 = { PlayerNumber = "P2", button = "Center", type = "InputEventType_FirstPress" }
+    CheckEq(Gate.AcceptEvent(G, E2, 5.15, 0.12), true, "the same through an event")
+end)
+
+Test("Pad.Gate: the red panels change menus, so they need center's 0.25 s", function()
+    local Gate = LoadModule("Pad.Gate.lua")
+    for _, Panel in ipairs({ "UpLeft", "UpRight" }) do
+        local G = Gate.New()
+        CheckEq(Gate.Accept(G, "P1", Panel, 1.00), true, Panel .. ": first")
+        CheckEq(Gate.Accept(G, "P1", Panel, 1.20), false, Panel .. ": 0.20 s later, dropped")
+        CheckEq(Gate.Accept(G, "P1", Panel, 1.27), true, Panel .. ": 0.27 s later, taken")
+    end
+end)

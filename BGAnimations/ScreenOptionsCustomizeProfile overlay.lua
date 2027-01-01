@@ -160,6 +160,8 @@ local function input(event)
 	if not pn then return false end
 	if event.type == "InputEventType_Release" then return false end
 	local button= event.GameButton
+	-- held, Start acts once; only the arrows repeat
+	if button == "Start" and event.type ~= "InputEventType_FirstPress" then return false end
 	if cursor_on_menu == "main" then
 		if button == "Start" then
 			local item= menu_items[menu_pos]

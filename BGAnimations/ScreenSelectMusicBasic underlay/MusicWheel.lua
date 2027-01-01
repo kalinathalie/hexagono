@@ -24,6 +24,8 @@ if LastSongIndex ~= 0 then CurrentIndex = LastSongIndex end
 local SongIsChosen = false
 
 local function InputHandler(event)
+    -- a repeat of the same panel too soon is dropped and swallowed (Modules/Pad.Gate.lua)
+    if not MenuPressAccepted(event) then return true end
 	local pn = event.PlayerNumber
     if not pn then return end
     
@@ -62,6 +64,7 @@ local function InputHandler(event)
 				MESSAGEMAN:Broadcast("Scroll", { Direction = 1 })
 
 			elseif button == "Start" or button == "MenuStart" or button == "Center" then
+				if event.type ~= "InputEventType_FirstPress" then return end
 				MESSAGEMAN:Broadcast("MusicWheelStart")
 
 			elseif button == "Back" then

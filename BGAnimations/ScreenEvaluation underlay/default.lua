@@ -1,6 +1,6 @@
--- center (or Start) presses counted toward leaving (R.ExitPress: the 5th leaves)
+-- center (or Start) presses so far (R.ExitPress: one leaves once the score is up, five before)
 local CenterPressCount = 0
-local Leaving = false     -- presses after the 5th do not start leaving again
+local Leaving = false     -- presses after the one that leaves do not start leaving again
 local BasicMode = getenv("IsBasicMode")
 
 local R = LoadModule("Eval.Result.lua")
@@ -17,7 +17,7 @@ local Scores = {}
 
 local function InputHandler(event)
     -- a repeat of the same panel too soon is dropped and swallowed (Modules/Pad.Gate.lua)
-    if not MenuPressAccepted(event) then return true end
+    if not MenuPressAccepted(event, R.EXIT_GAP) then return true end
     local pn = event.PlayerNumber
     if not pn then return end
 
@@ -29,7 +29,6 @@ local function InputHandler(event)
 
     local button = event.button
     if button == "Center" or button == "Start" then
-        -- five presses of the yellow center leave, counted only once the table finished
         local Leave
         CenterPressCount, Leave = R.ExitPress(CenterPressCount, Clock)
         if Leave and not Leaving then
@@ -66,9 +65,9 @@ local t = Def.ActorFrame {
         Clock = 0
         NextTick = 0
         self:SetUpdateFunction(function(self, dt)
-            -- stops advancing once the pad may leave (a flag instead of
+            -- stops advancing once the score is up, or skipped (a flag instead of
             -- SetUpdateFunction(nil), which the binding may refuse)
-            if R.CanExit(Clock) then return end
+            if R.CanExit(Clock) or Leaving then return end
             Clock = Clock + (dt or 1 / 60)
             if Tick and R.IsCounting(Clock) and Clock >= NextTick then
                 Tick:play()
@@ -134,6 +133,7 @@ if VoicePath then
         File=VoicePath,
         OnCommand=function(self) self:sleep(R.TIMES.GradeAt):queuecommand("Play") end,
         PlayCommand=function(self) self:play() end,
+        OffCommand=function(self) self:stoptweening() end, -- skipped before the grade: no voice
     }
 end
 
