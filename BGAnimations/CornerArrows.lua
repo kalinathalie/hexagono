@@ -1,23 +1,13 @@
--- Corner arrows in the Phoenix layout: red BACK arrows at the top corners (they
--- open the group wheel), blue SHIFT arrows at the bottom corners (they move the
--- wheel). The art is the InfiniteWorlds arrows (Graphics/CornerArrows/red.lua
--- and blue.lua), the same flat chevrons with the BACK/SHIFT label that Phoenix
--- shows. The slide-in runs on the outer frame and the pulse on an inner frame,
--- so a pulse never interrupts the slide.
-local Zoom = 0.55
--- Rotated toward its corner, the art reaches 73.5 px (at zoom 1) from its
--- center toward the corner and about 117 px the other way. With the center
--- 44 px from both edges the tip sits about 4 px from the corner, like Phoenix,
--- and the arrow ends near x 109, clear of the player bars that start at x 148.
-local Edge = 44
+-- Corner arrows in the Phoenix layout: red BACK arrows at the top corners (they open the group
+-- wheel, and turn grey while it is open), blue SHIFT arrows at the bottom corners (they move the
+-- wheel). The art is tools/make_select_art.py's: 112 x 112, its tip 8 pixels from the corner, and
+-- the arrow ends near x 103, clear of the player bars that start at x 148.
+-- The slide-in runs on the outer frame and the pulse on an inner frame, so a pulse never
+-- interrupts the slide.
+local Edge = 56
 
-local function ArrowArt(IsTop, IsRight)
-    -- InfiniteWorlds art points down: rotate it toward its own corner
-    local Rotation = IsTop and (IsRight and -135 or 135) or (IsRight and -45 or 45)
-    return Def.ActorFrame {
-        InitCommand=function(self) self:zoom(Zoom):rotationz(Rotation) end,
-        LoadActor(THEME:GetPathG("", "CornerArrows/" .. (IsTop and "red" or "blue"))),
-    }
+local function Art(File, More)
+    return Def.Sprite { Texture=THEME:GetPathG("", "CornerArrows/" .. File) } .. (More or {})
 end
 
 local function Arrow(Name, IsTop, IsRight)
@@ -25,6 +15,14 @@ local function Arrow(Name, IsTop, IsRight)
     local Y = IsTop and Edge or (SCREEN_BOTTOM - Edge)
     local OffX = X + (IsRight and 144 or -144)
     local OffY = Y + (IsTop and -144 or 144)
+    local File = (IsTop and "top " or "bottom ") .. (IsRight and "right" or "left")
+    local function Fade(Open, Closed)
+        return {
+            InitCommand=function(self) self:diffusealpha(Closed) end,
+            OpenGroupWheelMessageCommand=function(self) self:stoptweening():linear(0.2):diffusealpha(Open) end,
+            CloseGroupWheelMessageCommand=function(self) self:stoptweening():linear(0.2):diffusealpha(Closed) end,
+        }
+    end
     return Def.ActorFrame {
         Name=Name,
         InitCommand=function(self) self:xy(OffX, OffY) end,
@@ -33,8 +31,16 @@ local function Arrow(Name, IsTop, IsRight)
 
         Def.ActorFrame {
             Name="Pulse",
-            PulseCommand=function(self) self:stoptweening():zoom(1.12):linear(0.25):zoom(1) end,
-            ArrowArt(IsTop, IsRight),
+            PulseCommand=function(self) self:stoptweening():zoom(1.12):linear(0.25):zoom(1) self:GetChild("Flash"):playcommand("Flash") end,
+            Art(File, IsTop and Fade(0, 1) or nil),
+            IsTop and Art(File .. " grey", Fade(1, 0)) or Def.Actor {},
+            -- lights up on a press
+            Art(File, {
+                Name="Flash",
+                InitCommand=function(self) self:blend("BlendMode_Add"):visible(false) end,
+                FlashCommand=function(self) self:stoptweening():visible(true):diffusealpha(0.8):linear(0.25):diffusealpha(0):queuecommand("Rest") end,
+                RestCommand=function(self) self:visible(false) end,
+            }),
         },
     }
 end

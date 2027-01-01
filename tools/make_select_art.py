@@ -15,6 +15,8 @@
   Graphics/UI/ModIcon (doubleres).png        the black badge with a green edge (AV, BGA, noteskin)
   Graphics/UI/Step artist (doubleres).png, Step artist label (doubleres).png   the plate of the
                                       song transition
+  Graphics/CornerArrows/<corner> <word> (doubleres).png   the arrows at the corners: red BACK at the
+                                      top, grey while the groups are open, blue SHIFT at the bottom
 
 Positions were measured on a Phoenix 2 capture at 1280x720, the theme's own size.
 
@@ -252,6 +254,94 @@ def step_artist_label():
     return im
 
 
+# the corner arrows, measured on a 112-pixel corner of the capture enlarged to 440
+ARROW = dict(edge=(32, 392), notch=(320, 124), arm=588)   # square, tip of the notch, x + y of the cut
+NEON = {   # the words, in strokes inside a box one unit high
+    "B": (.86, [[(0, 0), (.66, 0), (.80, .14), (.80, .36), (.66, .48), (0, .48)], [(.66, .48), (.84, .62), (.84, .86), (.70, 1), (0, 1), (0, 0)]]),
+    "A": (.96, [[(0, 1), (.44, 0), (.54, 0), (.96, 1)]]),
+    "C": (.84, [[(.84, 0), (.16, 0), (0, .16), (0, .84), (.16, 1), (.84, 1)]]),
+    "K": (.84, [[(0, 0), (0, 1)], [(.80, 0), (.22, .5), (.84, 1)], [(0, .5), (.22, .5)]]),
+    "S": (.84, [[(.84, 0), (.12, 0), (0, .14), (0, .36), (.12, .5), (.72, .5), (.84, .64), (.84, .86), (.72, 1), (0, 1)]]),
+    "H": (.84, [[(0, 0), (0, 1)], [(.84, 0), (.84, 1)], [(0, .5), (.84, .5)]]),
+    "I": (.0, [[(0, 0), (0, 1)]]),
+    "F": (.80, [[(.80, 0), (0, 0), (0, 1)], [(0, .5), (.68, .5)]]),
+    "T": (.84, [[(0, 0), (.84, 0)], [(.42, 0), (.42, 1)]]),
+}
+RED = dict(line=((255, 236, 232), (150, 96, 100)), gap=((150, 0, 14), (84, 0, 12)), dark=(112, 0, 10), halo=(255, 24, 16), rim=(255, 226, 120),
+           bands=(((255, 22, 8), (255, 74, 16)), ((255, 140, 18), (255, 196, 26)), ((255, 226, 20), (255, 250, 60))), word=(255, 238, 96), neon=(255, 92, 8))
+GREY = dict(line=((255, 255, 255), (214, 214, 214)), gap=((52, 52, 52), (36, 36, 36)), dark=(30, 30, 30), halo=(0, 0, 0), rim=(196, 196, 196),
+            bands=(((104, 104, 104), (112, 112, 112)),) * 3, word=(176, 176, 176), neon=(0, 0, 0))
+BLUE = dict(line=((255, 255, 255), (176, 188, 226)), gap=((16, 74, 232), (6, 10, 150)), dark=(8, 44, 190), halo=(20, 80, 255), rim=(120, 236, 255),
+            bands=(((84, 142, 255), (170, 236, 255)), ((70, 190, 255), (150, 244, 255)), ((206, 240, 255), (255, 255, 255))), word=(70, 232, 255), neon=(0, 110, 255))
+
+
+def to_segments(px, py, points):
+    """Distance from each pixel to a line through the points."""
+    best = np.full(px.shape, 1e9)
+    for (ax, ay), (bx, by) in zip(points, points[1:]):
+        dx, dy = bx - ax, by - ay
+        t = np.clip(((px - ax) * dx + (py - ay) * dy) / max(1e-9, dx * dx + dy * dy), 0, 1)
+        best = np.minimum(best, np.hypot(px - ax - t * dx, py - ay - t * dy))
+    return best
+
+
+def neon_word(px, py, word, at, angle, cap=44, gap=.34, slant=.14):
+    """Distance from each pixel to the strokes of a word centered at a point, turned by an angle."""
+    total = sum(NEON[c][0] for c in word) + gap * (len(word) - 1)
+    c, s = np.cos(np.radians(angle)), np.sin(np.radians(angle))
+    x, y = ((px - at[0]) * c + (py - at[1]) * s) / cap, (-(px - at[0]) * s + (py - at[1]) * c) / cap
+    best, left = np.full(px.shape, 1e9), -total / 2
+    for ch in word:
+        w, strokes = NEON[ch]
+        for st in strokes:
+            best = np.minimum(best, to_segments(x, y, [(left + sx + slant * (.5 - sy), sy - .5) for sx, sy in st]))
+        left += w + gap
+    return best * cap
+
+
+def into_arrow(x, y):
+    """How far inside the arrow a pixel is, with sharp corners at any depth: a square without two
+    notches and without the corner opposite the tip."""
+    a, b = ARROW["edge"]
+    nx, ny = ARROW["notch"]
+    r2 = 2 ** .5
+    notch = lambda p, q: (nx - p + np.abs(q - ny)) / r2          # inside when before either side of the notch
+    return np.minimum.reduce([x - a, y - a, b - x, b - y, (ARROW["arm"] - x - y) / r2, notch(x, y), notch(y, x)])
+
+
+def corner_arrow(right, bottom, word, c, size=224, ss=3):
+    """One arrow, its tip toward the corner: a metal double line around three nested chevrons."""
+    n = size * ss
+    gy, gx = (np.mgrid[0:n, 0:n] + .5) * 440 / n
+    x, y = (440 - gx if right else gx), (440 - gy if bottom else gy)     # the art is drawn for the top left
+    soft = 440 / n * 1.2
+    d = into_arrow(x, y)
+    along = np.clip((x + y - 64) / 560, 0, 1)[..., None]
+    mix = lambda pair: np.array(pair[0], float) * (1 - along) + np.array(pair[1], float) * along
+    step = lambda v: np.clip(v / soft + .5, 0, 1)
+    img, alpha = np.zeros((n, n, 3)) + np.array(c["halo"], float), np.exp(-np.maximum(-d, 0) / 11) * .8 * (max(c["halo"]) > 0)
+    alpha = np.maximum(alpha, np.exp(-np.maximum(-d, 0) / 5) * .55)
+    img, alpha = over(img, mix(c["gap"]), step(d)), np.maximum(alpha, step(d))
+    metal = np.abs(np.sin((x - y) / 58.0)) ** .7                         # the shine of the metal, along the line
+    line = mix(c["line"]) * (.72 + .28 * metal[..., None])
+    for a, b in ((0, 8), (25, 33)):
+        img = over(img, line, step(d - a) * step(b - d))
+    img = over(img, np.array(c["dark"], float), step(d - 33))
+    tip = np.minimum(x, y)
+    for (a, b), band in zip(((88, 131), (151, 199), (217, 999)), c["bands"]):
+        e = np.minimum(np.minimum(d - 45, tip - a), b - tip)
+        img = over(img, mix(band), step(e))
+        img = over(img, np.array(c["rim"], float), step(e) * step(5 - e) * .9)
+    w = neon_word(gx, gy, word, (128 if right else 312, 122 if bottom else 318), 45 if right != bottom else -45)
+    near = np.clip((26 - w) / 10, 0, 1)
+    img = over(img, np.array(c["neon"], float) * .55, near)
+    img = over(img, np.array(c["neon"], float), np.exp(-(np.maximum(w - 6, 0) / 10) ** 1.4))
+    img = over(img, np.array(c["word"], float), step(8 - w))
+    alpha = np.maximum(alpha, near)
+    out = np.dstack([np.clip(img, 0, 255), np.clip(alpha, 0, 1) * 255]).astype(np.uint8)
+    return Image.fromarray(out, "RGBA").resize((size, size), Image.LANCZOS)
+
+
 CHARS = "0123456789x?"
 DIGITS_INI = """[common]
 Baseline=27
@@ -357,6 +447,15 @@ def main():
         os.makedirs(f, exist_ok=True)
         im.save(os.path.join(f, name), **({"quality": 90} if name.endswith("jpg") else {"optimize": True}))
         print("%-30s %s %d KB" % (name, im.size, os.path.getsize(os.path.join(f, name)) // 1024))
+    f = os.path.join(a.out, "Graphics", "CornerArrows")
+    os.makedirs(f, exist_ok=True)
+    for right in (False, True):
+        side = "right" if right else "left"
+        for name, im in (("top %s" % side, corner_arrow(right, False, "BACK", RED)), ("top %s grey" % side, corner_arrow(right, False, "BACK", GREY)),
+                         ("bottom %s" % side, corner_arrow(right, True, "SHIFT", BLUE))):
+            p = os.path.join(f, name + " (doubleres).png")
+            im.save(p, optimize=True)
+            print("%-30s %s %d KB" % (name, im.size, os.path.getsize(p) // 1024))
     fonts = os.path.join(a.out, "Fonts")
     os.makedirs(fonts, exist_ok=True)
     sheet, rows, ini = block_font()
