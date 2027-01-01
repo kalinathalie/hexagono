@@ -33,7 +33,7 @@ local t = Def.ActorFrame {
         RefreshCommand=function(self)
             if SCREENMAN:GetTopScreen():GetNextScreenName() ~= "ScreenSelectProfile" then
                 if GAMESTATE:GetCurrentSong() then
-                    local Path = GAMESTATE:GetCurrentSong():GetBackgroundPath()
+                    local Path = SongArtPath(GAMESTATE:GetCurrentSong())
                     if Path and FILEMAN:DoesFileExist(Path) then
                         self:Load(Path):scale_or_crop_background()
                     else

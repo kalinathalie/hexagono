@@ -3,7 +3,7 @@
 local R = LoadModule("Eval.Result.lua")
 
 local Song = GAMESTATE:GetCurrentSong()
-local Path = Song and Song:GetBackgroundPath()
+local Path = SongArtPath(Song)
 
 -- Title strip: the green band of the result video (ScreenEvaluation underlay/GreenBand),
 -- between y 105 and 161, fading toward both ends

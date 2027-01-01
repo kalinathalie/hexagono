@@ -79,6 +79,15 @@ LoadModule("Row.Prefs.lua")(LoadModule("Options.Prefs.lua"))
 function CpuAutoPlayOn()
     return LoadModule("Config.Load.lua")("CpuAutoPlay", "Save/OutFoxPrefs.ini") == true
 end
+-- The song's background at screen size (tools/make_thumbs.py) when the file is larger,
+-- else the file itself; nil when it has none
+function SongArtPath(Song)
+    if not Song then return nil end
+    local Art = LoadModule("Select.Wheel.lua").ArtPath(Song:GetSongDir(), THEME:GetCurThemeName())
+    if Art and FILEMAN:DoesFileExist(Art) then return Art end
+    return Song:GetBackgroundPath()
+end
+
 -- One gate for the pad in every menu screen (Modules/Pad.Gate.lua): a first press that
 -- repeats the same panel of the same player too soon is not taken; releases and repeats
 -- pass. gap: see Pad.Gate, for a screen that counts quick taps. Gameplay does not use it

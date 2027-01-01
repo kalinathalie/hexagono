@@ -40,3 +40,33 @@ Test("Wheel.ThumbPath maps a song folder to its thumbnail in the theme's Thumbs 
     CheckEq(Wheel.ThumbPath("", "Infinitesimal"), nil, "empty dir")
     CheckEq(Wheel.ThumbPath(nil, "Infinitesimal"), nil, "no dir")
 end)
+
+Test("Wheel: preview strip and screen-size art live beside the thumbnails; only real videos are videos", function()
+    local Wheel = LoadModule("Select.Wheel.lua")
+    CheckEq(Wheel.StripPath("/Songs/16 - PHOENIX/1720 - Dancing/", "T"), "/Themes/T/Thumbs/_strips/16 - PHOENIX/1720 - Dancing.jpg", "strip")
+    CheckEq(Wheel.ArtPath("/Songs/RISE/Entrance - ICE/", "T"), "/Themes/T/Thumbs/_art/RISE/Entrance - ICE.jpg", "art")
+    CheckEq(Wheel.StripPath("", "T"), nil, "no folder, no strip")
+    CheckEq(Wheel.ArtPath(nil, "T"), nil, "no folder, no art")
+    for _, P in ipairs({ "/Songs/a/b/1_P.mpg", "/Songs/a/b/BGA.MP4", "x.avi", "x.webm" }) do CheckEq(Wheel.IsVideo(P), true, P) end
+    for _, P in ipairs({ "/Songs/a/b/1720.png", "x.JPG", "x.jpeg", "", "noextension" }) do CheckEq(Wheel.IsVideo(P), false, P) end
+    CheckEq(Wheel.IsVideo(nil), false, "no path")
+end)
+
+Test("Wheel.PREVIEW_DELAY: a song loads its music and video only when the player stops on it", function()
+    local Wheel = LoadModule("Select.Wheel.lua")
+    local Hold, Rate = nil, nil
+    for Line in io.lines("metrics.ini") do
+        if Line:match("^%[ScreenSelectMusicFull%]") then Hold = "here" elseif Line:match("^%[") and Hold == "here" then break end
+        if Hold then
+            Hold = tonumber(Line:match("^RepeatDelay=([%d%.]+)")) or Hold
+            Rate = tonumber(Line:match("^RepeatRate=([%d%.]+)")) or Rate
+        end
+        if type(Hold) == "number" and Rate then break end
+    end
+    -- the longest time a held panel rests on one song is the wait before it repeats
+    Check(Wheel.PREVIEW_DELAY > Hold, "longer than the wait of a held panel")
+    Check(Wheel.PREVIEW_DELAY > 1 / Rate, "longer than each repeat")
+    Check(Wheel.PREVIEW_DELAY > 0.5, "longer than the pace of quick steps, about two a second")
+    Check(Wheel.PREVIEW_DELAY < 1, "but the song does start")
+    Check(Wheel.SHARPEN_DELAY + 3 * Wheel.SHARPEN_STAGGER < Wheel.PREVIEW_DELAY, "the sharp covers come before, not in the same frames")
+end)

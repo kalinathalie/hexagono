@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
-"""Sharp 400x300 thumbnails for the song select wheel.
+"""Song art at the size the theme shows it, so the game never decodes a big image while it draws.
 
 The wheel shows song banners through OutFox's image cache, which keeps them at
 128-160 px wide, and most PIU banners are only 160x120 on disk. The song's
 background is usually the same title art at 640x480 or more, so each thumbnail
 is cut from the background (center 4:3 crop) when it shows the same picture as
 the banner; otherwise the banner itself is resized. Output goes to the theme's
-Thumbs folder (Thumbs/<pack>/<song>.jpg), which the wheel loads by song folder.
+Thumbs folder (Thumbs/<pack>/<song>.jpg), 400x300, which the wheel loads by song folder.
+
+Two more images, only for the songs that need them:
+  Thumbs/_strips/<pack>/<song>.jpg   800x346, the preview strip on top of the song select, for
+                                     songs without a preview video: from the preview when it is an
+                                     image (some are 4K PNGs, a quarter of a second to decode), else
+                                     from the background (the cached one is 160 px wide, a blur)
+  Thumbs/_art/<pack>/<song>.jpg      the background at most 1280x720, when it is larger: the song
+                                     transition and the score screen show it full screen
 
 Usage (on the machine that runs OutFox):
     python3 tools/make_thumbs.py                      # ~/.project-outfox/Songs -> ./Thumbs
     python3 tools/make_thumbs.py --songs DIR --out DIR --force
-Only songs whose thumbnail is missing or older than its source are redone.
+Only images that are missing or older than their source are redone.
 """
 import argparse
 import os
@@ -21,7 +29,10 @@ import sys
 from PIL import Image, ImageOps
 
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".bmp", ".gif")
+VIDEO_EXT = (".mpg", ".mpeg", ".mp4", ".avi", ".mkv", ".webm", ".mov", ".ogv", ".flv", ".wmv", ".m4v")
 W, H = 400, 300
+STRIP = (800, 346)         # the middle of SongPreview.lua
+SCREEN = (1280, 720)       # the theme's resolution
 
 
 def tag_value(text, tag):
@@ -129,12 +140,64 @@ def make(folder, out, force):
     return kind
 
 
+def up_to_date(out, sources_, force):
+    return not force and os.path.exists(out) and os.path.getmtime(out) >= max(os.path.getmtime(p) for p in sources_)
+
+
+def save(im, out, quality=88):
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    im.save(out, "JPEG", quality=quality, optimize=True)
+
+
+def make_strip(folder, out, force):
+    files = os.listdir(folder)
+    tag = tag_value(chart_text(folder, files), "PREVIEWVID").replace("\\", "/")
+    # OutFox looks for the path as written, from the song's folder
+    preview = find_ci(folder, tag, files) if "/" not in tag else None
+    if preview and preview.lower().endswith(VIDEO_EXT):
+        return "video"
+    if not preview or not preview.lower().endswith(IMAGE_EXT):
+        banner, bg = sources(folder)
+        preview = bg or banner
+    if not preview:
+        return "none"
+    if up_to_date(out, [preview], force):
+        return "kept"
+    try:
+        with Image.open(preview) as raw:
+            save(ImageOps.fit(ImageOps.exif_transpose(raw).convert("RGB"), STRIP, Image.LANCZOS, centering=(0.5, 0.5)), out)
+    except Exception as e:
+        print("skip strip", folder, e, file=sys.stderr)
+        return "error"
+    return "strip"
+
+
+def make_art(folder, out, force):
+    files = os.listdir(folder)
+    bg = find_ci(folder, tag_value(chart_text(folder, files), "BACKGROUND"), files)
+    if not bg or not bg.lower().endswith(IMAGE_EXT):
+        return "none"
+    try:
+        with Image.open(bg) as raw:
+            if raw.size[0] <= SCREEN[0] and raw.size[1] <= SCREEN[1]:
+                return "small"
+            if up_to_date(out, [bg], force):
+                return "kept"
+            im = ImageOps.exif_transpose(raw).convert("RGB")
+            im.thumbnail(SCREEN, Image.LANCZOS)
+            save(im, out)
+    except Exception as e:
+        print("skip art", folder, e, file=sys.stderr)
+        return "error"
+    return "art"
+
+
 def main():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--songs", action="append", help="songs folder (repeatable), default ~/.project-outfox/Songs")
     ap.add_argument("--out", default=os.path.join(here, "Thumbs"), help="output folder, default <theme>/Thumbs")
-    ap.add_argument("--force", action="store_true", help="redo every thumbnail")
+    ap.add_argument("--force", action="store_true", help="redo every image")
     a = ap.parse_args()
     roots = a.songs or [os.path.expanduser("~/.project-outfox/Songs")]
     counts = {}
@@ -147,9 +210,12 @@ def main():
                 sdir = os.path.join(pdir, song)
                 if not os.path.isdir(sdir):
                     continue
-                r = make(sdir, os.path.join(a.out, pack, song + ".jpg"), a.force)
-                counts[r] = counts.get(r, 0) + 1
-    print(" ".join("%s=%d" % kv for kv in sorted(counts.items())))
+                for what, fn, sub in (("thumbs", make, ""), ("strips", make_strip, "_strips"), ("art", make_art, "_art")):
+                    r = fn(sdir, os.path.join(a.out, sub, pack, song + ".jpg"), a.force)
+                    counts.setdefault(what, {})
+                    counts[what][r] = counts[what].get(r, 0) + 1
+    for what, c in counts.items():
+        print(what + ": " + " ".join("%s=%d" % kv for kv in sorted(c.items())))
 
 
 if __name__ == "__main__":

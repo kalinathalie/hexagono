@@ -10,8 +10,18 @@
 --   ImageKind(HasJacket, HasBanner) -> "jacket" | "banner" | "none"
 --   ThumbPath(SongDir, ThemeName) -> "/Themes/<theme>/Thumbs/<pack>/<song>.jpg" | nil
 --       sharp 400x300 thumbnail made by tools/make_thumbs.py from the song's background
+--   StripPath(SongDir, ThemeName) -> the same under Thumbs/_strips: 800x346 preview strip of songs
+--       without a preview video
+--   ArtPath(SongDir, ThemeName) -> the same under Thumbs/_art: 1280x720 copy of a larger background
+--   PREVIEW_DELAY   seconds on a song before its music and video load: longer than a held panel
+--       rests on a song and than quick steps, so only the song the player stops on is loaded
+--   SHARPEN_DELAY, SHARPEN_STAGGER   the sharp thumbnails, before that, one after the other
+--   IsVideo(Path) -> bool   some songs have a (huge) image as their preview "video"
 
 local Wheel = {}
+
+Wheel.PREVIEW_DELAY = 0.6
+Wheel.SHARPEN_DELAY, Wheel.SHARPEN_STAGGER = 0.3, 0.04
 
 local NEIGHBOR, STEP, SIDE_ZOOM = 222, 205, 0.8
 
@@ -42,11 +52,20 @@ function Wheel.ImageKind(HasJacket, HasBanner)
 end
 
 -- "/Songs/<pack>/<song>/" (any top folder) -> "/Themes/<theme>/Thumbs/<pack>/<song>.jpg"
-function Wheel.ThumbPath(SongDir, ThemeName)
+local function Made(SongDir, ThemeName, Folder)
     if not SongDir or SongDir == "" then return nil end
     local Rest = SongDir:gsub("/+$", ""):gsub("^/?[^/]+", "")
     if Rest == "" then return nil end
-    return "/Themes/" .. ThemeName .. "/Thumbs" .. Rest .. ".jpg"
+    return "/Themes/" .. ThemeName .. "/Thumbs" .. Folder .. Rest .. ".jpg"
+end
+function Wheel.ThumbPath(SongDir, ThemeName) return Made(SongDir, ThemeName, "") end
+function Wheel.StripPath(SongDir, ThemeName) return Made(SongDir, ThemeName, "/_strips") end
+function Wheel.ArtPath(SongDir, ThemeName) return Made(SongDir, ThemeName, "/_art") end
+
+local VIDEO = { mpg = true, mpeg = true, mp4 = true, avi = true, mkv = true, webm = true, mov = true, ogv = true, flv = true, wmv = true, m4v = true }
+function Wheel.IsVideo(Path)
+    local Ext = Path and Path:match("%.([^./]+)$")
+    return Ext ~= nil and VIDEO[Ext:lower()] == true
 end
 
 return Wheel

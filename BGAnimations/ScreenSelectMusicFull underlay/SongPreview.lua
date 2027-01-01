@@ -5,7 +5,7 @@
 -- decoded once. The top HUD is drawn over the upper part of the strip.
 local StripH = 346
 local CenterW = 800
-local PreviewDelay = THEME:GetMetric("ScreenSelectMusic", "SampleMusicDelay")
+local FadeTime = 0.25
 local ImagePreviewOnly = LoadModule("Config.Load.lua")("ImagePreviewOnly", "Save/OutFoxPrefs.ini")
 local ChartPreview = LoadModule("Config.Load.lua")("ChartPreview", "Save/OutFoxPrefs.ini")
 
@@ -26,11 +26,17 @@ local function Cover(self, W, H)
     self:zoomto(W, H)
 end
 
--- What to show for the current song: its preview video, else its background, else its banner
+-- What to show for the current song: its preview video, else the strip made from its art
+-- (tools/make_thumbs.py), else its cached background or banner. Never the art file itself:
+-- some are 4K PNGs, which take a quarter of a second to decode
+local Wheel = LoadModule("Select.Wheel.lua")
+local ThemeName = THEME:GetCurThemeName()
 local function MediaFor(Song)
     if not Song then return nil end
     local Video = Song:GetPreviewVidPath()
-    if Video and Video ~= "" and not ImagePreviewOnly and FILEMAN:DoesFileExist(Video) then return "video", Video end
+    if Wheel.IsVideo(Video) and not ImagePreviewOnly and FILEMAN:DoesFileExist(Video) then return "video", Video end
+    local Strip = Wheel.StripPath(Song:GetSongDir(), ThemeName)
+    if Strip and FILEMAN:DoesFileExist(Strip) then return "strip", Strip end
     if Song:HasBackground() then return "Background", Song:GetBackgroundPath() end
     if Song:HasBanner() then return "Banner", Song:GetBannerPath() end
     return nil
@@ -46,12 +52,14 @@ local function Copy(Name, X, IsCenter)
             if params.Kind == "video" then
                 self:Load(params.Path)
                 if not IsCenter then self:SetDecodeMovie(false) end
+            elseif params.Kind == "strip" then
+                self:Load(params.Path)
             else
                 self:LoadFromCached(params.Kind, params.Path)
             end
             Cover(self, CenterW, StripH)
             if not IsCenter then self:rotationy(180) end
-            self:linear(PreviewDelay):diffusealpha(1)
+            self:linear(FadeTime):diffusealpha(1)
             if not IsCenter then self:diffuse(color("#4b5568")) end
         end,
     }
@@ -76,7 +84,7 @@ local t = Def.ActorFrame {
 
     Def.Actor {
         Name="Delay",
-        StartCommand=function(self) self:stoptweening():sleep(PreviewDelay):queuecommand("Fire") end,
+        StartCommand=function(self) self:stoptweening():sleep(Wheel.PREVIEW_DELAY):queuecommand("Fire") end,
         FireCommand=function(self) self:GetParent():playcommand("Refresh") end,
     },
 

@@ -169,7 +169,7 @@ end
 -- The cached images are at most 160 px wide; the 400x300 thumbnails (tools/make_thumbs.py)
 -- are loaded only after the wheel rests, nearest the center first, one per few frames,
 -- so scrolling never waits for a decode and only the songs you stop on take memory
-local SharpenDelay, SharpenStagger = 0.2, 0.04
+local SharpenDelay, SharpenStagger = Wheel.SHARPEN_DELAY, Wheel.SHARPEN_STAGGER
 
 local t = Def.ActorFrame {
     InitCommand=function(self)
@@ -220,11 +220,11 @@ local t = Def.ActorFrame {
     BusyCommand=function(self) IsBusy = true end,
     NotBusyCommand=function(self) IsBusy = false end,
 
-    -- Play song preview (thanks Luizsan)
+    -- Play song preview (thanks Luizsan), only once the player stops on a song
     Def.Actor {
         CurrentSongChangedMessageCommand=function(self)
             SOUND:StopMusic()
-            self:stoptweening():sleep(0.25):queuecommand("PlayMusic")
+            self:stoptweening():sleep(Wheel.PREVIEW_DELAY):queuecommand("PlayMusic")
         end,
 
         PlayMusicCommand=function(self)
@@ -263,14 +263,21 @@ local t = Def.ActorFrame {
 -- take new songs, so the visible row never pops.
 for i = 1, WheelSize do
     local Pending = nil   -- sharp thumbnail waiting to replace this slot's cached image
+    local Shown = nil     -- song this slot holds: a slot that only slid into the edge keeps its image
+    local function Fill(self)
+        local Song = Songs[Targets[i]]
+        if Song and Song == Shown then return end
+        Shown = Song
+        Pending = UpdateImage(self, Song)
+    end
     t[#t+1] = Def.ActorFrame{
         OnCommand=function(self)
-            Pending = UpdateImage(self, Songs[Targets[i]])
+            Fill(self)
             self:playcommand("Scroll", {Direction = 0})
         end,
 
         ForceUpdateMessageCommand=function(self)
-            Pending = UpdateImage(self, Songs[Targets[i]])
+            Fill(self)
             self:playcommand("Scroll", {Direction = 0})
         end,
 
@@ -286,7 +293,7 @@ for i = 1, WheelSize do
 
             local Wrapped = math.abs(i - Previous) > 1
             if i == 1 or i == WheelSize or Wrapped then
-                Pending = UpdateImage(self, Songs[Targets[i]])
+                Fill(self)
             elseif tween then
                 self:easeoutexpo(0.3)
             end
