@@ -74,3 +74,26 @@ Test("ChartRow.CanStart: the song starts only with every player who joined on RE
     CheckEq(Row.CanStart({ P1 = true, P2 = true }, { "P1", "P2" }), true, "both READY")
     CheckEq(Row.CanStart({ P1 = true }, {}), false, "nobody joined")
 end)
+
+Test("ChartRow.LevelText: a co-op chart shows its number of players, as in Phoenix", function()
+    local function Coop(Desc, Players) return { Type = "Double", Meter = 99, Description = Desc, Players = Players } end
+    CheckEq(Row.LevelText(Coop("DP COOP 2P")), "x2", "from the description")
+    CheckEq(Row.LevelText(Coop("UCS DP COOP 3P")), "x3", "three players")
+    CheckEq(Row.LevelText(Coop("DP COOP 2P", 4)), "x2", "the description wins over the engine's count")
+    CheckEq(Row.LevelText(Coop("DP3", 3)), "x3", "the engine's count")
+    CheckEq(Row.LevelText(Coop("DP", 1)), "??", "nobody knows")
+    CheckEq(Row.LevelText({ Type = "Double", Meter = 20, Description = "" }), "20", "a plain double")
+    CheckEq(Row.LevelText({ Type = "Single", Meter = 99, Description = "S1 QUEST", Players = 1 }), "??", "an unrated single")
+end)
+
+Test("ChartRow.Info reads the engine's Steps", function()
+    local function Steps(Type, Extra)
+        local S = { GetStepsType = function() return Type end, GetMeter = function() return 7 end, GetDescription = function() return "d" end }
+        for k, v in pairs(Extra or {}) do S[k] = v end
+        return S
+    end
+    CheckEq(Row.Info(Steps("StepsType_Pump_Single")).Type, "Single", "single")
+    CheckEq(Row.Info(Steps("StepsType_Pump_Halfdouble")).Type, "Halfdouble", "half-double")
+    CheckEq(Row.Info(Steps("StepsType_Pump_Double", { GetNumCoOpPlayers = function() return 3 end })).Players, 3, "co-op players")
+    CheckEq(Row.Info(Steps("StepsType_Pump_Double")).Players, nil, "an engine without them")
+end)

@@ -172,9 +172,9 @@ return Def.ActorFrame {
         end
 
         -- big ball
-        local Meter = Steps:GetMeter()
-        local Style = Row.Style({ Type = ToEnumShortString(ToEnumShortString(Steps:GetStepsType())), Meter = Meter, Description = Steps:GetDescription() })
-        BallFrame:GetChild("Level"):settext(Row.MeterText(Meter))
+        local Info = Row.Info(Steps)
+        local Style = Row.Style(Info)
+        BallFrame:GetChild("Level"):settext(Row.LevelText(Info))
         if UsePhoenixBall then
             local Frame = PhoenixBig[Style.Name]
             -- Phoenix has no half-double ball: the blue ball (as the cyan bubble in the row)

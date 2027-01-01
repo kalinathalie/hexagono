@@ -48,9 +48,6 @@ local RecordColor = color("#ffe15a")
 
 -- Fallback colors when no ball art is present
 local KindColor = { single = color("#ff2d2d"), double = color("#1fbf3a") }
-local function ChartInfo(Chart)
-    return { Type = ToEnumShortString(ToEnumShortString(Chart:GetStepsType())), Meter = Chart:GetMeter(), Description = Chart:GetDescription() }
-end
 
 -- Grade icon of a record: Phoenix R_/B_ icons, else the XSanity label sheet
 local function SetGrade(Sprite, Best)
@@ -89,11 +86,12 @@ local t = Def.ActorFrame {
             local Chart = Item.Chart
             local Ball = Slot:GetChild("Ball")
             if Chart then
-                local Style = Row.Style(ChartInfo(Chart))
+                local Info = Row.Info(Chart)
+                local Style = Row.Style(Info)
                 if UsePhoenix then Ball:visible(true):setstate(PhoenixFrame[Style.Name] or 6)
                 elseif XS.Balls then Ball:setstate(Style.Ball)
-                else Ball:diffuse(KindColor[Row.Kind(ChartInfo(Chart))] or ChartTypeToColor(Chart)) end
-                Slot:GetChild("Level"):visible(true):settext(Row.MeterText(Chart:GetMeter()))
+                else Ball:diffuse(KindColor[Row.Kind(Info)] or ChartTypeToColor(Chart)) end
+                Slot:GetChild("Level"):visible(true):settext(Row.LevelText(Info))
                 for _, pn in ipairs({ PLAYER_1, PLAYER_2 }) do
                     local Tag = ToEnumShortString(pn)
                     local Label = Labels[Item.Index][pn] or ""

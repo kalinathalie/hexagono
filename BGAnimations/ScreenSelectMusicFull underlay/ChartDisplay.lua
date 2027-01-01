@@ -35,27 +35,12 @@ end
 local CanWrap = LoadModule("Config.Load.lua")("WrapChartScroll", "Save/OutFoxPrefs.ini")
 local ChartRowModel = LoadModule("Select.ChartRow.lua")
 
--- http://lua-users.org/wiki/CopyTable
-function ShallowCopy(orig)
-    local orig_type = type(orig)
-    local copy
-    if orig_type == 'table' then
-        copy = {}
-        for orig_key, orig_value in pairs(orig) do
-            copy[orig_key] = orig_value
-        end
-    else -- number, string, boolean, etc
-        copy = orig
-    end
-    return copy
-end
+local Charts = LoadModule("Select.Charts.lua")
 
-function SortCharts(a, b)
-    if a:GetStepsType() == b:GetStepsType() then
-        return a:GetMeter() < b:GetMeter()
-    else
-        return a:GetStepsType() > b:GetStepsType()
-    end
+-- operator options: read once, not on every song
+local Show = {}
+for Word, Pref in pairs({ UCS = "ShowUCSCharts", QUEST = "ShowQuestCharts", HIDDEN = "ShowHiddenCharts" }) do
+    Show[Word] = LoadModule("Config.Load.lua")(Pref, "Save/OutFoxPrefs.ini") ~= false
 end
 
 local function InputHandler(event)
@@ -161,53 +146,9 @@ local t = Def.ActorFrame {
         ChartArray = nil
         local CurrentSong = GAMESTATE:GetCurrentSong()
         if CurrentSong then
-            ChartArray = SongUtil.GetPlayableSteps(CurrentSong)
-
-            -- Filter out unwanted charts recursively
             local CurGroupName = GroupsList[LastGroupMainIndex] ~= nil and
             GroupsList[LastGroupMainIndex].SubGroups[LastGroupSubIndex].Name or ""
-
-            local ShowFilters = {"ShowUCSCharts", "ShowQuestCharts", "ShowHiddenCharts" }
-            local ChartFilters = {"UCS", "QUEST", "HIDDEN" }
-            local PrevChartArray
-
-            for i = 1, 3 do
-                if LoadModule("Config.Load.lua")(ShowFilters[i], "Save/OutFoxPrefs.ini") == false then
-                    -- Only make a copy of the array if an attempt at removal will happen
-                    PrevChartArray = ShallowCopy(ChartArray)
-
-                    for j = #ChartArray, 1, -1 do
-                        if string.find(ToUpper(ChartArray[j]:GetDescription()), ChartFilters[i]) then
-                            table.remove(ChartArray, j)
-                        end
-                    end
-
-                    if #ChartArray == 0 then ChartArray = ShallowCopy(PrevChartArray) end
-                end
-            end
-
-            -- Normal chart checks
-            for i = #ChartArray, 1, -1 do
-                -- Couple and Routine crashes the game :(
-                if string.find(ToUpper(ChartArray[i]:GetStepsType()), "ROUTINE") or
-                    string.find(ToUpper(ChartArray[i]:GetStepsType()), "COUPLE") then
-                    table.remove(ChartArray, i)
-                end
-
-                -- Co-op group should only display co-op charts
-                if CurGroupName ~= nil and CurGroupName == "Co-op" then
-                    if ChartArray[i]:GetStepsType() == 'StepsType_Pump_Double' and
-                    (string.find(ToUpper(ChartArray[i]:GetDescription()), "DP") or
-                    string.find(ToUpper(ChartArray[i]:GetDescription()), "COOP")) and
-                    ChartArray[i]:GetMeter() == 99 then else
-                        table.remove(ChartArray, i)
-                    end
-                end
-            end
-
-            -- If no charts are left, load all of them again in an attempt to avoid other crashes
-            if #ChartArray == 0 then ChartArray = SongUtil.GetPlayableSteps(CurrentSong) end
-            table.sort(ChartArray, SortCharts)
+            ChartArray = Charts.List(SongUtil.GetPlayableSteps(CurrentSong), CurGroupName, Show)
 
             -- Level groups: land on the chart of the group's level
             if SnapToGroup then

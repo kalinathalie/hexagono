@@ -68,8 +68,8 @@ local BoardBall = nil
 do
     local Steps = GAMESTATE:GetCurrentSteps(pn)
     if Steps then
-        local Style = Row.Style({ Type = ToEnumShortString(ToEnumShortString(Steps:GetStepsType())), Meter = Steps:GetMeter(), Description = Steps:GetDescription() })
-        local Name = R.BallArt(Style.Name, Steps:GetMeter())
+        local Info = Row.Info(Steps)
+        local Name = R.BallArt(Row.Style(Info).Name, Row.CoopPlayers(Info) or Info.Meter)
         BoardBall = Name and Art(Board .. "Balls/" .. Name) or nil
     end
 end
@@ -100,9 +100,9 @@ local function FillBall()
         if Ref.Level then Ref.Level:settext("") end
         return
     end
-    local Meter = Steps:GetMeter()
-    local Style = Row.Style({ Type = ToEnumShortString(ToEnumShortString(Steps:GetStepsType())), Meter = Meter, Description = Steps:GetDescription() })
-    if Ref.Level then Ref.Level:settext(Row.MeterText(Meter)) end
+    local Info = Row.Info(Steps)
+    local Style = Row.Style(Info)
+    if Ref.Level then Ref.Level:settext(Row.LevelText(Info)) end
     if UsePhoenixBall then
         local Frame = PhoenixBig[Style.Name]
         -- no half-double ball in Phoenix: the blue ball with the name over it

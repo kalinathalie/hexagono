@@ -41,39 +41,6 @@ local function SortSongsByTitle(a, b)
     return ToLower(a:GetTranslitFullTitle()) < ToLower(b:GetTranslitFullTitle())
 end
 
-function PlayableSongs(SongList)
-	local SongTable = {}
-	for Song in ivalues(SongList) do
-        local Steps = SongUtil.GetPlayableSteps(Song)
-		if #Steps > 0 then
-			SongTable[#SongTable+1] = Song
-		end
-	end
-	return SongTable
-end
-
--- http://lua-users.org/wiki/CopyTable
-function deepcopy(orig, copies)
-    copies = copies or {}
-    local orig_type = type(orig)
-    local copy
-    if orig_type == 'table' then
-        if copies[orig] then
-            copy = copies[orig]
-        else
-            copy = {}
-            copies[orig] = copy
-            for orig_key, orig_value in next, orig, nil do
-                copy[deepcopy(orig_key, copies)] = deepcopy(orig_value, copies)
-            end
-            setmetatable(copy, deepcopy(getmetatable(orig), copies))
-        end
-    else -- number, string, boolean, etc
-        copy = orig
-    end
-    return copy
-end
-
 function AssembleGroupSorting()
     Trace("Creating group sorts...")
     
@@ -500,26 +467,12 @@ function AssembleGroupSorting()
 end
 
 function UpdateGroupSorting()
-    Trace("Creating group list copy from master...")
-    GroupsList = deepcopy(MasterGroupsList)
-    
-    Trace("Removing unplayable songs from list...")
-    for MainGroup in pairs(GroupsList) do
-        for SubGroup in pairs(GroupsList[MainGroup].SubGroups) do
-            GroupsList[MainGroup].SubGroups[SubGroup].Songs = PlayableSongs(GroupsList[MainGroup].SubGroups[SubGroup].Songs)
-            
-            if #GroupsList[MainGroup].SubGroups[SubGroup].Songs == 0 then
-                table.remove(GroupsList[MainGroup].SubGroups, SubGroup)
-            end
-        end
-        
-        if #GroupsList[MainGroup].SubGroups == 0 then
-            table.remove(GroupsList, MainGroup)
-        end
-    end
+    -- only songs playable right now (Modules/Select.GroupFilter.lua)
+    local Filter = LoadModule("Select.GroupFilter.lua")
+    GroupsList = Filter.Playable(MasterGroupsList, function(Song) return #SongUtil.GetPlayableSteps(Song) > 0 end)
 
     -- two players: no Double, Half-Double or Co-op (Modules/Select.GroupFilter.lua)
-    LoadModule("Select.GroupFilter.lua").ForPlayers(GroupsList, GAMESTATE:GetNumSidesJoined())
+    Filter.ForPlayers(GroupsList, GAMESTATE:GetNumSidesJoined())
     
     MESSAGEMAN:Broadcast("UpdateChartDisplay")
     Trace("Group sorting updated!")

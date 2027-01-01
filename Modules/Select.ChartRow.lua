@@ -5,7 +5,10 @@
 -- Description = string }, already filtered and sorted by ChartDisplay.
 --
 --   Slots(Charts, MainIndex, Visible) -> { Offset, Items = { [1..Visible] = { Chart, Index } }, MoreLeft, MoreRight }
+--   Info(Steps) -> such a table from the engine's Steps, with Players, its co-op count
 --   MeterText(Meter) -> "05" | "17" | "??" (99 = unrated)
+--   CoopPlayers(Chart) -> number of players of a co-op chart, or nil
+--   LevelText(Chart) -> what the ball shows: "x2" on a co-op chart, else MeterText
 --   Kind(Chart) -> "single" | "double" | "other"   (bubble color family)
 --   Move(Index, Count, Step, Wrap, Ready) -> new cursor index | nil (stays): Step -1/+1;
 --       the ends stop the cursor, or wrap with Wrap; a player in READY never moves
@@ -17,6 +20,15 @@ local Row = {}
 function Row.MeterText(Meter)
     if Meter == 99 then return "??" end
     return string.format("%02d", Meter)
+end
+
+function Row.Info(Steps)
+    return {
+        Type = tostring(Steps:GetStepsType()):gsub("^StepsType_", ""):gsub("^[^_]+_", ""),
+        Meter = Steps:GetMeter(),
+        Description = Steps:GetDescription(),
+        Players = Steps.GetNumCoOpPlayers and Steps:GetNumCoOpPlayers() or nil,
+    }
 end
 
 -- Plain singles and doubles get the Phoenix red/green; performance (SP/DP) and
@@ -55,6 +67,19 @@ function Row.Style(Chart)
         return Desc:find("DP", 1, true) and STYLES.doublep or STYLES.double
     end
     return STYLES.coop
+end
+
+-- "DP COOP 2P" in the description, else the engine's count ("DP3")
+function Row.CoopPlayers(Chart)
+    if Row.Style(Chart) ~= STYLES.coop then return nil end
+    local Said = string.upper(tostring(Chart.Description or "")):match("COOP%s*(%d)P")
+    local Players = tonumber(Said) or tonumber(Chart.Players)
+    return Players and Players >= 2 and Players or nil
+end
+
+function Row.LevelText(Chart)
+    local Players = Row.CoopPlayers(Chart)
+    return Players and ("x" .. Players) or Row.MeterText(Chart.Meter)
 end
 
 -- Which chart index drives the row scrolling: the enabled player who moved last;

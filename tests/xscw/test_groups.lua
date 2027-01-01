@@ -145,3 +145,27 @@ Test("GroupCards.VersionBanner: a genre named like a version folder shows that f
     CheckEq(Cards.VersionBanner({}, "RISE"), nil, "no versions at all")
     CheckEq(Cards.PhoenixCard("Genre", "VARIETY"), "GEN_VARIETY", "variety has a generated card")
 end)
+
+Test("GroupFilter.Playable: only playable songs, no empty groups, each song asked once", function()
+    local Filter = LoadModule("Select.GroupFilter.lua")
+    local Asked = {}
+    local function Playable(Song) Asked[Song] = (Asked[Song] or 0) + 1; return Song ~= "bad" and Song ~= "worse" end
+    local Master = {
+        { Name = "Special", SubGroups = { { Name = "All", Banner = "b", Songs = { "a", "bad", "c" } } } },
+        { Name = "Empty 1", SubGroups = { { Name = "x", Songs = { "bad" } }, { Name = "y", Songs = { "worse" } } } },
+        { Name = "Empty 2", SubGroups = { { Name = "x", Songs = { "bad" } } } },
+        { Name = "Group", SubGroups = { { Name = "1", Songs = { "bad" } }, { Name = "2", Songs = { "worse" } }, { Name = "3", Songs = { "c", "a" } } } },
+    }
+    local Groups = Filter.Playable(Master, Playable)
+    CheckEq(#Groups, 2, "the two empty categories in a row are both gone")
+    CheckEq(Groups[1].Name .. Groups[2].Name, "SpecialGroup", "order kept")
+    CheckEq(#Groups[2].SubGroups, 1, "both empty groups in a row are gone")
+    CheckEq(Groups[2].SubGroups[1].Name, "3", "the one with songs stays")
+    CheckEq(table.concat(Groups[1].SubGroups[1].Songs, ","), "a,c", "songs in order")
+    CheckEq(Groups[1].SubGroups[1].Banner, "b", "the group's other fields")
+    CheckEq(#Master[1].SubGroups[1].Songs, 3, "the master list is left alone")
+    CheckEq(#Master, 4, "all its categories too")
+    CheckEq(Asked.bad, 1, "each song is asked once, not once per group")
+    Groups[1].SubGroups[1].Songs[1] = "z"
+    CheckEq(Master[1].SubGroups[1].Songs[1], "a", "the lists are copies")
+end)
