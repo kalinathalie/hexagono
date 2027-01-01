@@ -25,6 +25,8 @@ crashes=()
 rm -f "$STOP" "$RESTART"
 while true; do
     "$HOME/.local/bin/display-watch" --wait >/dev/null 2>&1
+    # covers, thumbnails and previews into memory, behind the game's own reads
+    (ionice -c 3 nice -n 19 "$HOME/.local/bin/outfox-warm" >/dev/null 2>&1 &)
     log "starting OutFox on: $(cat "$SCREEN" 2>/dev/null)"
     cd "$(dirname "$OUTFOX")" && "$OUTFOX" >/dev/null 2>&1
     code=$?

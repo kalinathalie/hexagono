@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Keeps in memory what the song select reads while the player scrolls.
+
+OutFox reads covers, thumbnails and preview videos from the SD card in the same thread
+that draws, so every song not seen since the boot froze the wheel (up to 0.6 s on a card
+that reads 23 MB/s). This reads them once into the system's file cache, most useful
+first; after that the wheel never waits for the card.
+
+Started by outfox-run with idle disk priority: the game's own reads go first. What is
+read, in order:
+  1. OutFox's song and image caches, the theme's thumbnails and graphics (about 400 MB
+     for 1,500 songs)
+  2. the first HEAD bytes of each song's preview video, newest pack first
+It stops at half of the free memory, so a smaller Pi just keeps less, and repeats the
+first group every REPEAT seconds while the game runs, so hours of play do not push it out.
+Only one runs at a time.
+
+Usage: outfox-warm [--once]     Log: ~/.cache/outfox-warm.log
+"""
+import os
+import subprocess
+import sys
+import time
+
+DATA = os.path.expanduser("~/.project-outfox")
+THEME = os.path.join(DATA, "Themes", "Infinitesimal")
+LOG = os.path.expanduser("~/.cache/outfox-warm.log")
+LOCK = os.path.expanduser("~/.cache/outfox-warm.lock")
+HEAD = 512 << 10          # opening a preview video reads less than this
+REPEAT = 20 * 60
+CHUNK = 1 << 20
+PREVIEW = ("_p.mpg", "_p.mp4", "_p.avi", "_p.mkv", "_p.webm")
+
+
+def walk(root):
+    for base, dirs, files in os.walk(root, followlinks=True):
+        dirs.sort()
+        for f in sorted(files):
+            yield os.path.join(base, f)
+
+
+def small_files(data=DATA, theme=THEME):
+    """Caches, thumbnails and graphics: read whole."""
+    for root in (os.path.join(data, "Cache"), os.path.join(theme, "Thumbs"), os.path.join(theme, "Graphics")):
+        yield from walk(root)
+
+
+def previews(data=DATA):
+    """Preview videos, newest pack first (the packs are numbered in release order)."""
+    songs = os.path.join(data, "Songs")
+    try:
+        packs = sorted(os.listdir(songs), reverse=True)
+    except OSError:
+        return
+    for pack in packs:
+        for p in walk(os.path.join(songs, pack)):
+            if p.lower().endswith(PREVIEW):
+                yield p
+
+
+def available(meminfo="/proc/meminfo"):
+    with open(meminfo) as f:
+        for line in f:
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) * 1024
+    return 0
+
+
+def read(path, limit=None):
+    """Reads a file (its first `limit` bytes) and throws it away; returns the bytes read."""
+    n = 0
+    try:
+        with open(path, "rb", buffering=0) as f:
+            while limit is None or n < limit:
+                b = f.read(CHUNK if limit is None else min(CHUNK, limit - n))
+                if not b:
+                    break
+                n += len(b)
+    except OSError:
+        pass
+    return n
+
+
+def warm(budget, data=DATA, theme=THEME, head=HEAD, only_small=False):
+    """Reads until the budget is spent; returns the bytes of each group."""
+    done = [0, 0]
+    groups = [(small_files(data, theme), None)] + ([] if only_small else [(previews(data), head)])
+    for i, (paths, limit) in enumerate(groups):
+        for p in paths:
+            if sum(done) >= budget:
+                return done
+            done[i] += read(p, limit)
+    return done
+
+
+def game_running():
+    return subprocess.run(["pgrep", "-x", "OutFox"], capture_output=True).returncode == 0
+
+
+def log(msg):
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    with open(LOG, "a") as f:
+        f.write(time.strftime("%F %T ") + msg + "\n")
+
+
+def only_one(path=LOCK):
+    """The open lock file, or None while another outfox-warm holds it."""
+    import fcntl   # Linux only; the tests also run elsewhere
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    f = open(path, "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        return None
+    return f
+
+
+def main():
+    lock = only_one()
+    if not lock:
+        return
+    t = time.time()
+    small, heads = warm(available() // 2)
+    log("read %d MB of caches and thumbnails, %d MB of previews in %.0f s" % (small >> 20, heads >> 20, time.time() - t))
+    if "--once" in sys.argv:
+        return
+    while True:
+        time.sleep(REPEAT)
+        if not game_running():
+            return
+        warm(available() // 2, only_small=True)
+
+
+if __name__ == "__main__":
+    main()
