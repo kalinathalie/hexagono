@@ -51,6 +51,19 @@ local function Card(pn)
             InitCommand=function(self) self:xy(X, Y):zoom(0.2) end }
     end
 
+    -- avatar in the yellow frame (scaletocover also positions the sprite); without a player,
+    -- the plain silhouette
+    local function Avatar(Init)
+        return Def.Sprite {
+            Texture=LoadModule("Options.GetProfileData.lua")(pn)["Image"],
+            InitCommand=function(self)
+                local x0, x1 = Side * 327, Side * 389
+                self:scaletocover(math.min(x0, x1), 7, math.max(x0, x1), 61)
+                if Init then Init(self) end
+            end,
+        }
+    end
+
     -- the level on the silver bar: the outline copies, then the colored text
     local Title = Def.ActorFrame {
         Name="Title",
@@ -75,14 +88,7 @@ local function Card(pn)
 
     local Player = Def.ActorFrame {
         Name="Player",
-        -- avatar in the yellow frame (scaletocover also positions the sprite)
-        Def.Sprite {
-            Texture=LoadModule("Options.GetProfileData.lua")(pn)["Image"],
-            InitCommand=function(self)
-                local x0, x1 = Side * 327, Side * 389
-                self:scaletocover(math.min(x0, x1), 7, math.max(x0, x1), 61)
-            end,
-        },
+        Avatar(),
         Title,
         -- white name strip
         Box(137, 321, 37, 56, color("#f4f6f8")),
@@ -145,11 +151,13 @@ local function Card(pn)
         Def.ActorFrame {
             Name="Empty",
             Box(0, CardU, Top, Bottom, Color.Black, function(self) self:diffusealpha(0.55) end),
+            Box(327, 389, 7, 61, color("#14181f")),
+            Avatar(function(self) self:diffusealpha(0.3) end),
             Def.BitmapText {
                 Name="Text",
                 Font="Montserrat extrabold 20px",
                 InitCommand=function(self)
-                    self:xy(Side * CardU / 2, (Top + Bottom) / 2):zoom(0.85):shadowlength(1)
+                    self:xy(Side * TitleU / 2, (Top + Bottom) / 2):zoom(0.85):shadowlength(1)
                         :diffuseshift():effectcolor1(color("#ffffff")):effectcolor2(color("#7a8ba6")):effectperiod(1.6)
                 end,
             },

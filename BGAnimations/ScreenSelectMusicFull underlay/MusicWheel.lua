@@ -200,6 +200,17 @@ local t = Def.ActorFrame {
         self:playcommand("NotBusy"):stoptweening():easeoutexpo(0.4):y(0):diffusealpha(1)
     end,
 
+    -- The pad code of the command window is six blue steps, left and right in turn. The last
+    -- one opens the window instead of moving the wheel, so the other five leave it one song
+    -- to the left: put it back (ChartDisplay.lua does the same for the charts)
+    CodeMessageCommand=function(self, params)
+        if params.Name ~= "OpenOpList" or IsBusy or not GAMESTATE:IsPlayerEnabled(params.PlayerNumber) then return end
+        SongIndex = SongIndex % #Songs + 1
+        GAMESTATE:SetCurrentSong(Songs[SongIndex])
+        UpdateItemTargets(SongIndex)
+        MESSAGEMAN:Broadcast("Scroll", { Direction = 1 })
+    end,
+
     OptionsListOpenedMessageCommand=function(self, params) OptionsOpen[params.Player] = true end,
     OptionsListClosedMessageCommand=function(self, params) OptionsOpen[params.Player] = false end,
 
