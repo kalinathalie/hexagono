@@ -33,11 +33,14 @@ Test("Pad.Stats: the text goes to a file and back, adding up over the sessions",
 end)
 
 Test("Pad.Stats.Event: only the pad's own presses and releases, each once", function()
+    -- the reference pad is a keyboard to the engine: no device is left out
+    local K = Stats.New()
+    Check(Stats.Event(K, "song", { type = "InputEventType_FirstPress", PlayerNumber = "PlayerNumber_P1", button = "Center", DeviceInput = { device = "InputDevice_Key" } }, 1), "a pad seen as a keyboard")
     local S = Stats.New()
     local function E(Type, Device) return { type = "InputEventType_" .. Type, PlayerNumber = "PlayerNumber_P1", button = "Center", DeviceInput = { device = Device or "InputDevice_Joy1" } } end
     local First = E("FirstPress")
     Check(Stats.Event(S, "menu", First, 1), "counted"); Check(not Stats.Event(S, "menu", First, 1.001), "the same event in another handler: once")
-    Stats.Event(S, "menu", E("Repeat"), 1.5); Stats.Event(S, "menu", E("Release"), 1.6); Stats.Event(S, "menu", E("FirstPress", "InputDevice_Key"), 1.7)
+    Stats.Event(S, "menu", E("Repeat"), 1.5); Stats.Event(S, "menu", E("Release"), 1.6)
     Stats.Event(S, "menu", nil, 2); Stats.Event(S, "menu", { type = "InputEventType_FirstPress" }, 2)
     CheckEq(S.Rows["menu.P1.Center"][1], 1, "the keyboard, repeats and odd events do not count")
     Stats.Event(S, "menu", E("FirstPress"), 1.63)
