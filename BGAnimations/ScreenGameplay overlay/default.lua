@@ -26,8 +26,30 @@ local t = Def.ActorFrame {
         end
     end,
     
-    LoadActor("StageCount")
+    LoadActor("StageCount"),
+
+    -- Footer, as on the other screens: FREE PLAY, or the credits in pay mode
+    Def.BitmapText {
+        Font="Montserrat extrabold 20px",
+        InitCommand=function(self) self:xy(SCREEN_CENTER_X, SCREEN_BOTTOM - 12):zoom(0.8):shadowlength(2):queuecommand("Refresh") end,
+        CoinInsertedMessageCommand=function(self) self:queuecommand("Refresh") end,
+        RefreshCommand=function(self)
+            local Free = GAMESTATE:IsEventMode() or GAMESTATE:GetCoinMode() ~= "CoinMode_Pay"
+            self:settext(Free and THEME:GetString("ScreenSelectMusicFull", "FreePlay")
+                or string.format(THEME:GetString("ScreenSelectMusicFull", "Credits"), GAMESTATE:GetCoins()))
+        end,
+    },
 }
+
+-- the game's logo in the top right corner, as in the arcade (local art)
+local Logo = LoadModule("Select.Art.lua")("Phoenix/Logo/PhoenixLogo")
+if Logo then
+    t[#t+1] = Def.Sprite {
+        Texture=Logo,
+        InitCommand=function(self) self:scaletofit(1092, 10, 1276, 92):diffusealpha(0) end,
+        OnCommand=function(self) self:linear(0.5):diffusealpha(1) end,
+    }
+end
 
 for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
     -- glow on the receptors of the pressed panels, for any noteskin
@@ -40,7 +62,7 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
     local PosX = IsCenter and SCREEN_CENTER_X or THEME:GetMetric(Var "LoadingScreen", "Player" .. ToEnumShortString(pn) .. "OnePlayerOneSideX")
     
     local IsReverse = GAMESTATE:GetPlayerState(pn):GetCurrentPlayerOptions():Reverse() > 0 and ShouldReverse
-    local PosY = IsReverse and SCREEN_BOTTOM - 30 or 30
+    local PosY = IsReverse and SCREEN_BOTTOM - 40 or 27
     
     t[#t+1] = Def.ActorFrame {
         InitCommand=function(self)

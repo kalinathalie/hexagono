@@ -1,30 +1,17 @@
+-- The STAGE plate of Phoenix 2, between the two life bars; beside the bar in double, where the
+-- bar takes the center
 local pn = GAMESTATE:GetMasterPlayerNumber()
-local IsTwoPlayer = (GAMESTATE:GetCurrentStyle():GetStyleType() == "StyleType_TwoPlayersTwoSides")
-local IsDouble = (GAMESTATE:GetCurrentStyle():GetStyleType() == "StyleType_OnePlayerTwoSides")
-local IsCenter = (IsDouble or Center1Player() or GAMESTATE:GetIsFieldCentered(pn))
-local FieldWidth = math.ceil(GAMESTATE:GetCurrentStyle():GetWidth(pn) * 0.75) + 48
+local IsDouble = GAMESTATE:GetCurrentStyle():GetStyleType() == "StyleType_OnePlayerTwoSides"
+local IsCenter = GAMESTATE:GetNumPlayersEnabled() == 1 and (IsDouble or Center1Player() or GAMESTATE:GetIsFieldCentered(pn))
+local X = IsCenter and ((IsDouble and 746 or 386) / 2 + 52) or 0
 
 return Def.ActorFrame {
-    InitCommand=function(self)
-        self:y(SCREEN_TOP + 34)
-        if IsCenter and not IsTwoPlayer then
-            
-            self:x(SCREEN_CENTER_X + (GAMESTATE:IsPlayerEnabled(PLAYER_2) and -FieldWidth or FieldWidth))
-        else
-            self:x(SCREEN_CENTER_X)
-        end
-    end,
-    
-    Def.Sprite {
-        Texture=THEME:GetPathG("", "UI/StageCount"),
-        InitCommand=function(self) self:zoom(0.4) end
-    },
-
+    InitCommand=function(self) self:xy(SCREEN_CENTER_X + X, -60) end,
+    OnCommand=function(self) self:easeoutexpo(1):y(28) end,
+    Def.Sprite { Texture=THEME:GetPathG("", "Gameplay/Stage box") },
     Def.BitmapText {
-        Font="Montserrat semibold 40px",
+        Font="PIUx boost sc num 60px",
         Text=string.format("%02d", GAMESTATE:GetCurrentStageIndex() + 1),
-        InitCommand=function(self)
-            self:y(9):zoom(0.6):skewx(-0.1):shadowlength(1)
-        end
-    }
+        InitCommand=function(self) self:y(6):zoom(0.62):diffuse(color("#f4fffb")):strokecolor(color("#2f8f72")) end,
+    },
 }

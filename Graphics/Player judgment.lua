@@ -1,6 +1,15 @@
 local sPlayer = Var "Player"
 
+-- The Phoenix 2 judgments (tools/make_gameplay_art.py), unless the player picked another set.
+-- As in the arcade's video, a judgment comes in 20% larger and settles in 0.07 s, dims while
+-- nothing else is hit, and leaves stretched sideways. The player is drawn at 1.5x: 2/3 of the
+-- art's size is its size on the screen.
+local Chosen = LoadModule("Config.Load.lua")("SmartJudgments",CheckIfUserOrMachineProfile(string.sub(sPlayer,-1)-1).."/OutFoxPrefs.ini")
+local IsPhoenix = not Chosen or Chosen == THEME:GetMetric("Common","DefaultJudgment")
+local Size = 2 / 3
+
 local function GetTexture()
+    if IsPhoenix then return THEME:GetPathG("", "Gameplay/Judgment") end
     if THEME:GetMetric("Common","UseAdvancedJudgments") then 
         if GAMESTATE:IsDemonstration() then
             return LoadModule("Options.SmartJudgments.lua")()[LoadModule("Options.ChoiceToValue.lua")(LoadModule("Options.SmartJudgments.lua")("Show"),THEME:GetMetric("Common","DefaultJudgment"))] 
@@ -98,10 +107,16 @@ return Def.ActorFrame {
 
         self:playcommand("Reset")
 
+        if IsPhoenix then
+            Judg:visible(not bHideJudgment):setstate(iFrame)
+            :stoptweening():zoom(1.2 * Size):y(-4):diffusealpha(1):linear(0.07):zoom(Size):y(0)
+            :linear(0.4):diffusealpha(0.7):accelerate(0.2):diffusealpha(0):zoomx(1.5 * Size):zoomy(0.35 * Size)
+        else
         Judg:visible(not bHideJudgment):setstate(iFrame)
         :stoptweening():zoom(0.85 * AddZoom):diffusealpha(0.75):decelerate(0.15)
         :zoom(0.70 * AddZoom):diffusealpha(1):sleep(0.35):decelerate(0.3)
         :diffusealpha(0):zoomy(0.4 * AddZoom):zoomx(0.85 * AddZoom)
+        end
         
         Prot:visible(bProtiming)
         OFB:GetChild("Background"):visible(bOffsetBar)
