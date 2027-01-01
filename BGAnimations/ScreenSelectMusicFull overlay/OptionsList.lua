@@ -299,8 +299,7 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
 
             ShowSkinCommand=function(self, params)
                 local Name = params.Name or "default"
-                local Screen = SCREENMAN:GetTopScreen()
-                local Target = Screen and Screen:GetChild("NS" .. string.lower(Name))
+                local Target = NoteSkinIcon(Name)
                 local Proxy = self:GetChild("Proxy")
                 if Target then
                     Proxy:SetTarget(Target)

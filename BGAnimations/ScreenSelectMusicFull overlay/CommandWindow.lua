@@ -443,8 +443,7 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
         local Preview = self:GetChild("SkinPreview")
         if AtItems and Category.Kind == "noteskin" then
             local Item = S:CurrentItem()
-            local Screen = SCREENMAN:GetTopScreen()
-            local Target = Item and Screen and Screen:GetChild("NS" .. string.lower(Item.Label))
+            local Target = Item and NoteSkinIcon(Item.Label)
             local Proxy = Preview:GetChild("Proxy")
             if Target then Proxy:SetTarget(Target) end
             Proxy:visible(Target ~= nil)
@@ -584,12 +583,11 @@ for pn in ivalues(GAMESTATE:GetHumanPlayers()) do
             Preview:visible(IsSkin and AtItems)
             if IsSkin then
                 if AtItems then
-                    local Screen = SCREENMAN:GetTopScreen()
                     local ShownSkin = {}
                     for _, Off in ipairs(PSlotOrder) do
                         local Index = Wrap(Center + Off, #Items)
                         local Item = not ShownSkin[Index] and Items[Index]
-                        local Target = Item and Screen and Screen:GetChild("NS" .. string.lower(Item.Label))
+                        local Target = Item and NoteSkinIcon(Item.Label) or nil
                         if Item then ShownSkin[Index] = true end
                         local Proxy = Preview:GetChild("Proxy" .. Off)
                         if Target then Proxy:SetTarget(Target) end

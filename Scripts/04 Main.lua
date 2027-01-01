@@ -88,6 +88,27 @@ function SongArtPath(Song)
     return Song:GetBackgroundPath()
 end
 
+-- A hidden up-right note of a noteskin, for the noteskin icons and previews (ActorProxy
+-- targets). Loaded when it is first asked for, into the screen's NoteSkinIcons frame (see
+-- its decorations): loading one of every noteskin took the song select 1.4 s each time it
+-- opened. nil when the screen has no such frame or the noteskin is gone.
+function NoteSkinIcon(Name)
+    local Screen = SCREENMAN:GetTopScreen()
+    local Holder = Screen and Screen:GetChild("NoteSkinIcons")
+    if not Holder or not Name or Name == "" then return nil end
+    local Key = "NS" .. string.lower(Name)
+    local Icon = Holder:GetChild(Key)
+    if not Icon and NOTESKIN:DoesNoteSkinExist(Name) then
+        Holder:AddChild(function()
+            return NOTESKIN:LoadActorForNoteSkin("UpRight", "Tap Note", Name) .. {
+                Name=Key, InitCommand=function(self) self:visible(false) end,
+            }
+        end)
+        Icon = Holder:GetChild(Key)
+    end
+    return Icon
+end
+
 -- One gate for the pad in every menu screen (Modules/Pad.Gate.lua): a first press that
 -- repeats the same panel of the same player too soon is not taken; releases and repeats
 -- pass. gap: see Pad.Gate, for a screen that counts quick taps. Gameplay does not use it

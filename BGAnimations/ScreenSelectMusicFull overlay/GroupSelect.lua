@@ -382,6 +382,23 @@ local t = Def.ActorFrame {
     SideArrow(1),
 }
 
+-- The category, version and genre cards stay loaded while the screen lives: opening the wheel
+-- or switching between categories and groups shows seven of them in the same frame
+do
+    local Kept = Def.ActorFrame { InitCommand=function(self) self:visible(false) end }
+    local function Keep(Data)
+        local Path = CardArt(Data)
+        if Path then Kept[#Kept + 1] = Def.Sprite { Texture=Path } end
+    end
+    for _, Main in ipairs(GroupsList) do
+        Keep({ Category = nil, Name = Main.Name })
+        if Main.Name == "Group" or Main.Name == "Genre" then
+            for _, Sub in ipairs(Main.SubGroups) do Keep({ Category = Main.Name, Name = Sub.Name, Banner = Sub.Banner or "" }) end
+        end
+    end
+    t[#t+1] = Kept
+end
+
 -- The cards. Slot i is rotated on every scroll like the old wheels, so the
 -- cards slide; only the hidden end slots (and the slot that wrapped around,
 -- which is off-screen on both sides) take new content without animating.

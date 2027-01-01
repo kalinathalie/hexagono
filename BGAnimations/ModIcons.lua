@@ -136,10 +136,8 @@ t[#t+1] = Def.ActorProxy {
     end,
     OptionsListStartMessageCommand=function(self) self:queuecommand("Refresh") end,
     RefreshCommand=function(self)
-        if SCREENMAN:GetTopScreen() then
-            local CurNoteSkin = PlayerMods:NoteSkin()
-            self:SetTarget(SCREENMAN:GetTopScreen():GetChild("NS"..string.lower(CurNoteSkin)))
-        end
+        local Icon = NoteSkinIcon(PlayerMods:NoteSkin())
+        if Icon then self:SetTarget(Icon) end
     end
 }
 
